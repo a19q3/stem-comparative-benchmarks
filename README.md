@@ -117,6 +117,22 @@ require that attribution, with repeated paired Stem and Aptos runs.
 [Validator trace](evidence/sui-payments-1000-a1-visibility.jsonl.xz)
 
 
+### Sui at a 2,000/s configured offer
+
+The default five-account transfer workload stopped before timing in the gas
+bank's initialization transaction. The upstream driver sizes its initial gas
+request using the number of transfer accounts and in-flight payloads. The
+retry used `--transfer-accounts 2` with the default in-flight ratio of five.
+The driver reported 313,999 successful transactions and the same number of
+commands, zero transaction errors, 1,744.32 successful replies/s, and a 6,719 ms
+p99 over 180 seconds. All four validator execution watermarks reached
+checkpoint 2672 after the drain. The successful-reply rate and checkpoint
+watermarks describe different observations. This retry uses a different
+transfer-account count from the first 1,000/s run.
+[Driver report](evidence/sui-payments-2000-a2.json) ·
+[Validator trace](evidence/sui-payments-2000-a2-visibility.jsonl.xz) ·
+[Pinned gas bank](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/bank.rs)
+
 ## Aptos local fixture
 
 Build Forge and Transaction Emitter from the pinned revision with the

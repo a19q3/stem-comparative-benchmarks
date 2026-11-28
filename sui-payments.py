@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from tempfile import TemporaryDirectory
 
 from sui_seed import DRIVER_CPUS, cluster, ready, run, stop, validator_metrics
 
@@ -20,74 +21,80 @@ def main():
     parser.add_argument("--offer", type=int, default=1000)
     parser.add_argument("--seconds", type=int, default=180)
     parser.add_argument("--drain", type=int, default=45)
+    parser.add_argument("--transfer-accounts", type=int, default=5)
     args = parser.parse_args()
     if min(args.offer, args.seconds, args.drain) < 1:
         parser.error("offer, duration and drain must be positive")
+    if args.transfer_accounts < 2:
+        parser.error("transfers require at least two accounts")
 
     seed = args.seed.resolve(strict=True)
     output = args.out.resolve()
     metadata = json.loads((seed / "seed.json").read_text())
     output.mkdir(mode=0o700, parents=True)
-    subprocess.run(["cp", "-a", "--reflink=always", str(seed) + "/.", str(output)], check=True)
-    # Every path in the genesis-generated configs points to the copied fixture.
-    for config in output.glob("*.yaml"):
-        config.write_text(config.read_text().replace(str(seed), str(output)))
-    sui = args.sui_bin.resolve(strict=True) / "sui"
-    node = sui.with_name("sui-node")
-    stress = args.stress.resolve(strict=True)
-    keystore = output / "benchmark.keystore"
-    key_config = dict(os.environ, SUI_CONFIG_DIR=str(output))
-    owners = json.loads(run(sui, "keytool", "--keystore-path", keystore, "--json", "list", env=key_config))
-    owner = min(item["suiAddress"] for item in owners)
     driver_stats = output / "driver.json"
-    command = [
-        "taskset", "-c", DRIVER_CPUS, stress, "--committee-size", "4",
-        "--genesis-blob-path", output / "genesis.blob", "--keystore-path", keystore,
-        "--primary-gas-owner-id", owner, "--fullnode-rpc-addresses", "http://127.0.0.1:9000",
-        "--use-fullnode-for-execution", "false", "--run-duration", f"{args.seconds}s",
-        "--benchmark-stats-path", driver_stats,
-        "bench", "--shared-counter", "0", "--transfer-object", "1", "--target-qps", str(args.offer),
-    ]
+    with TemporaryDirectory(prefix="sui-stores-", dir=output) as directory:
+        fixture = Path(directory)
+        subprocess.run(["cp", "-a", "--reflink=always", str(seed) + "/.", str(fixture)], check=True)
+        # Every path in the genesis-generated configs points to the copied fixture.
+        for config in fixture.glob("*.yaml"):
+            config.write_text(config.read_text().replace(str(seed), str(fixture)))
+        sui = args.sui_bin.resolve(strict=True) / "sui"
+        node = sui.with_name("sui-node")
+        stress = args.stress.resolve(strict=True)
+        keystore = fixture / "benchmark.keystore"
+        key_config = dict(os.environ, SUI_CONFIG_DIR=str(fixture))
+        owners = json.loads(run(sui, "keytool", "--keystore-path", keystore, "--json", "list", env=key_config))
+        owner = min(item["suiAddress"] for item in owners)
+        command = [
+            "taskset", "-c", DRIVER_CPUS, stress, "--committee-size", "4",
+            "--genesis-blob-path", fixture / "genesis.blob", "--keystore-path", keystore,
+            "--primary-gas-owner-id", owner, "--fullnode-rpc-addresses", "http://127.0.0.1:9000",
+            "--use-fullnode-for-execution", "false", "--run-duration", f"{args.seconds}s",
+            "--benchmark-stats-path", driver_stats,
+            "bench", "--shared-counter", "0", "--transfer-object", "1", "--target-qps", str(args.offer),
+            "--num-transfer-accounts", str(args.transfer_accounts),
+        ]
 
-    with cluster(node, output) as configs:
-        ready(lambda: run(sui, "client", "--client.config", output / "client.yaml",
-                          "--json", "chain-identifier", timeout=5), "fullnode gRPC readiness")
+        with cluster(node, fixture, logs=output) as configs:
+            ready(lambda: run(sui, "client", "--client.config", fixture / "client.yaml",
+                              "--json", "chain-identifier", timeout=5), "fullnode gRPC readiness")
 
-        def at_seed():
-            observed = [validator_metrics(config) for config in configs]
-            if all(r.get("last_executed_checkpoint", -1) >= metadata["highest_inventory_checkpoint"]
-                   or r.get("highest_synced_checkpoint", -1) >= metadata["highest_inventory_checkpoint"]
-                   for r in observed):
-                return observed
-            return None
+            def at_seed():
+                observed = [validator_metrics(config) for config in configs]
+                if all(r.get("last_executed_checkpoint", -1) >= metadata["highest_inventory_checkpoint"]
+                       or r.get("highest_synced_checkpoint", -1) >= metadata["highest_inventory_checkpoint"]
+                       for r in observed):
+                    return observed
+                return None
 
-        initial = ready(at_seed, "all validators ready on the seeded fixture")
-        started = time.monotonic()
-        with (output / "stress.log").open("w") as log, (output / "visibility.jsonl").open("w") as trace:
-            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
-            drain_started = None
-            try:
-                while True:
-                    at = time.monotonic()
-                    if at - started > args.seconds + args.drain + 180:
-                        raise TimeoutError("Sui stress startup or execution timed out")
-                    code = process.poll()
-                    if code is not None:
-                        if code:
-                            raise RuntimeError(f"Sui stress exited with {code}; see {log.name}")
-                        if drain_started is None:
-                            drain_started = at
-                        if at - drain_started >= args.drain:
-                            break
-                    row = {"elapsed_seconds": at - started,
-                           "phase": "driver" if drain_started is None else "drain",
-                           "validators": [validator_metrics(config) for config in configs]}
-                    trace.write(json.dumps(row) + "\n")
-                    trace.flush()
-                    time.sleep(1)
-            finally:
-                stop(process)
-        final = [validator_metrics(config) for config in configs]
+            initial = ready(at_seed, "all validators ready on the seeded fixture")
+            started = time.monotonic()
+            with (output / "stress.log").open("w") as log, (output / "visibility.jsonl").open("w") as trace:
+                process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                drain_started = None
+                try:
+                    while True:
+                        at = time.monotonic()
+                        if at - started > args.seconds + args.drain + 180:
+                            raise TimeoutError("Sui stress startup or execution timed out")
+                        code = process.poll()
+                        if code is not None:
+                            if code:
+                                raise RuntimeError(f"Sui stress exited with {code}; see {log.name}")
+                            if drain_started is None:
+                                drain_started = at
+                            if at - drain_started >= args.drain:
+                                break
+                        row = {"elapsed_seconds": at - started,
+                               "phase": "driver" if drain_started is None else "drain",
+                               "validators": [validator_metrics(config) for config in configs]}
+                        trace.write(json.dumps(row) + "\n")
+                        trace.flush()
+                        time.sleep(1)
+                finally:
+                    stop(process)
+            final = [validator_metrics(config) for config in configs]
 
     stats = json.loads(driver_stats.read_text())
     if int(stats["num_success_txes"]) <= 0:
@@ -96,6 +103,7 @@ def main():
         "workload": "sui-stress transfer-object",
         "seeded_objects": metadata["seeded_objects"], "target_qps": args.offer,
         "configured_driver_seconds": args.seconds, "configured_drain_seconds": args.drain,
+        "transfer_accounts": args.transfer_accounts,
         "validator_metrics_before_driver": initial, "validator_metrics_after_drain": final,
         "driver_statistics": stats,
     }

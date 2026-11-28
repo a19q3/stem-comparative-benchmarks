@@ -45,13 +45,14 @@ def stop(proc):
 
 
 @contextmanager
-def cluster(node, directory):
+def cluster(node, directory, *, logs=None):
     configs = sorted(directory.glob("127.*.yaml"))
     if len(configs) != 4:
         raise ValueError("expected four independent validator configurations")
+    log_dir = directory if logs is None else logs
     with ExitStack() as cleanup:
         for config in [*configs, directory / "fullnode.yaml"]:
-            logfile = cleanup.enter_context((config.with_suffix(".log")).open("w"))
+            logfile = cleanup.enter_context((log_dir / f"{config.stem}.log").open("w"))
             proc = subprocess.Popen(
                 ["taskset", "-c", VALIDATOR_CPUS, node, "--config-path", config],
                 stdout=logfile, stderr=subprocess.STDOUT,
