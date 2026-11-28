@@ -377,3 +377,27 @@ individual driver transaction digests to each checkpoint.
 [Pilot result](evidence/sui-payments-8000-funded-pilot.json) ·
 [Driver observation](evidence/sui-payments-8000-funded-pilot-observation.json.xz) ·
 [Visibility trace](evidence/sui-payments-8000-funded-pilot-visibility.jsonl.xz)
+
+For the full-size rerun, use `--objects 1440000 --primary-gas-sui 350000000`
+in the seed command, and `--offer 4000 --seconds 180 --drain 45
+--transfer-accounts 2 --in-flight-ratio 5` for the driver. Seeding finished
+in 2,820 transactions and all four validators executed through checkpoint
+1415. The driver reported 390,489 successful transactions and commands,
+2,169.31 replies/s, p50 8.807 s and p99 13.583 s, with zero reported
+errors. All four validators reached executed checkpoint 2514 after drain.
+A driver scrape at elapsed second 159 found 18,486 requests in flight.
+The program reports completed attempts and successes separately. Its
+`num_submitted` Prometheus counter increments after the submission call
+returns and may include retries.
+
+The four validators and read fullnode were observed together for 258.25
+seconds, including startup and drain. The cgroup peak was 17.49 GB and
+it averaged 9.03 CPU cores in that interval. The per-device counters cover
+the whole cgroup and this entire interval. This trial establishes a
+driver rate and common execution watermark. Per-transaction checkpoint
+attribution and a repeatable sustainable rate remain open.
+[Run and resource summary](evidence/sui-payments-funded-4000-a1.json) ·
+[Driver observation](evidence/sui-payments-funded-4000-a1-observation.json.xz) ·
+[Visibility trace](evidence/sui-payments-funded-4000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-4000-a1-resources.jsonl.xz) ·
+[Pinned driver counter semantics](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/drivers/bench_driver.rs#L973-L1028)

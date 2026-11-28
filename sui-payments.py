@@ -8,8 +8,31 @@ from pathlib import Path
 import subprocess
 import time
 from tempfile import TemporaryDirectory
+from urllib.request import urlopen
 
 from sui_seed import DRIVER_CPUS, cluster, ready, run, stop, validator_metrics
+
+
+def driver_metrics():
+    try:
+        with urlopen("http://127.0.0.1:8081/metrics", timeout=0.5) as response:
+            metrics = response.read().decode()
+    except OSError:
+        return None  # The endpoint can be absent before startup and during drain.
+    names = {
+        "benchmark_duration": "benchmark_elapsed_seconds",
+        "num_submitted": "completed_submit_attempts",
+        "num_in_flight": "in_flight_attempts",
+        "num_success": "successful_responses",
+        "num_error": "error_responses",
+    }
+    observed = {}
+    for line in metrics.splitlines():
+        sample, _, value = line.partition(" ")
+        field = names.get(sample.partition("{")[0])
+        if field:
+            observed[field] = observed.get(field, 0) + int(float(value))
+    return observed
 
 
 def main():
@@ -88,8 +111,9 @@ def main():
                                 drain_started = at
                             if at - drain_started >= args.drain:
                                 break
-                        row = {"elapsed_seconds": at - started,
+                        row = {"elapsed_seconds": at - started, "wall_time_ns": time.time_ns(),
                                "phase": "driver" if drain_started is None else "drain",
+                               "driver_counters": driver_metrics() if code is None else None,
                                "validators": [validator_metrics(config) for config in configs]}
                         trace.write(json.dumps(row) + "\n")
                         trace.flush()
