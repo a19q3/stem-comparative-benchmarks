@@ -1,0 +1,69 @@
+{
+  "seeded_objects": 1440000,
+  "fixture_genesis_sha256": "8c32c60f88f93abadd3a4c68323429480be13dba6dde990ef2017906d85c4713",
+  "target_qps": 8000,
+  "driver_seconds": 180.002653675,
+  "in_flight_ratio": 5,
+  "transfer_accounts": 2,
+  "driver_success_txns": 717838,
+  "driver_success_commands": 717838,
+  "driver_errors": 0,
+  "official_report_success_per_second": 3987.930096275565,
+  "driver_p50_ms": 9063,
+  "driver_p99_ms": 19023,
+  "driver_in_flight_peak_observed": 40000,
+  "prometheus_samples": 164,
+  "prometheus_near_minute_boundaries": [
+    {
+      "benchmark_elapsed_seconds": 60,
+      "in_flight_attempts": 38817,
+      "completed_submit_attempts": 225159,
+      "successful_responses": 225159
+    },
+    {
+      "benchmark_elapsed_seconds": 120,
+      "in_flight_attempts": 39421,
+      "completed_submit_attempts": 478270,
+      "successful_responses": 478271
+    }
+  ],
+  "last_prometheus_sample": {
+    "benchmark_elapsed_seconds": 180,
+    "in_flight_attempts": 11294,
+    "completed_submit_attempts": 727094,
+    "successful_responses": 727094
+  },
+  "executed_checkpoints_after_drain": [
+    2673,
+    2673,
+    2673,
+    2673
+  ],
+  "resource_interval_covers_observed_driver_only": true,
+  "resource_interval_seconds": 179.172047678,
+  "cgroup_cpu_seconds": 4334.159244,
+  "cgroup_mean_cpu_cores": 24.189929736077794,
+  "cgroup_lifetime_memory_peak_at_last_active_sample": 25606688768,
+  "validator_rss_high_water_bytes": [
+    4857184256,
+    5119684608,
+    4716933120,
+    4686790656
+  ],
+  "read_fullnode_rss_high_water_bytes": 3427749888,
+  "cgroup_device_deltas": {
+    "259:0": {
+      "rbytes": 397811712,
+      "wbytes": 5266370560
+    },
+    "259:1": {
+      "rbytes": 1382760448,
+      "wbytes": 11607896064
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "e07a6c1ac26b0e2dcd8dec82930042a0feeba93ad8308817a9c07404a1403e70",
+    "visibility.jsonl": "4b521964a7747b2e45ec55dd520a83c642d93f4152619a728514d3ac39e7c5fd",
+    "resources.jsonl": "93cb931153c245d40683c91e4456d5de096b6287f9bf96cda83d5e3a6186728f"
+  }
+}

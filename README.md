@@ -474,12 +474,26 @@ The sampled driver again reached 40,000 in flight. All four validators
 executed through checkpoint 2675 after drain. The matched resource
 samples covered 180.49 seconds and averaged 23.19 cgroup CPU cores.
 The lifetime memory peak at the last active sample was 25.02 GB.
-These two runs reproduce a driver-response band under in-flight pressure.
 [Repeat summary](evidence/sui-payments-funded-8000-a2.json) ·
 [Official report](evidence/sui-payments-funded-8000-a2-report.txt) ·
 [Driver observation](evidence/sui-payments-funded-8000-a2-observation.json.xz) ·
 [Visibility and driver counters](evidence/sui-payments-funded-8000-a2-visibility.jsonl.xz) ·
 [Resource trace](evidence/sui-payments-funded-8000-a2-resources.jsonl.xz)
+
+The third fresh-clone run returned 717,838 successful transactions and
+commands with zero reported errors, or 3,987.93 replies/s, at a p99 of
+19.023 s. The driver again touched 40,000 in flight, and all four
+validators executed checkpoint 2673 after drain. The cgroup averaged
+24.19 cores over 179.17 seconds with a lifetime memory peak of 25.61 GB.
+Across the three 8,000/s runs, the official response rate ranged from
+3,886.51 to 3,987.93/s and p99 ranged from 19.023 to 21.759 s. Each run
+hit the in-flight limit. The range describes a repeatable overloaded
+driver condition on this host.
+[Third-run summary](evidence/sui-payments-funded-8000-a3.json) ·
+[Official report](evidence/sui-payments-funded-8000-a3-report.txt) ·
+[Driver observation](evidence/sui-payments-funded-8000-a3-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-8000-a3-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-8000-a3-resources.jsonl.xz)
 
 Rebuild the summary and compressed evidence for a completed funded run
 from its raw files:
