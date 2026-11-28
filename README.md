@@ -440,3 +440,27 @@ checkpoint execution remains unmeasured.
 [Driver observation](evidence/sui-payments-funded-6000-a1-observation.json.xz) ·
 [Visibility and driver counters](evidence/sui-payments-funded-6000-a1-visibility.jsonl.xz) ·
 [Resource trace](evidence/sui-payments-funded-6000-a1-resources.jsonl.xz)
+
+The same fixture at an 8,000/s target produced 699,576 successful
+transactions and commands in the official 180-second report, at
+3,886.51 replies/s and p99 of 21.759 s. It reported zero errors. The
+driver reached its 40,000-request in-flight limit. All four validators
+executed checkpoint 2668 after drain. Across 179.30 seconds of matched
+driver and resource samples, the service averaged 23.53 CPU cores and
+reached a memory peak of 24.95 GB. The successful-response rate rose
+about 8.9% from the 6,000/s target, and the p99 increased about 18.6%.
+Each rate is from one trial. The in-flight limit scales with the target
+and the report measures driver responses. Exact transaction visibility
+on all replicas and the sustainable boundary still require qualification.
+[Run summary](evidence/sui-payments-funded-8000-a1.json) ·
+[Driver observation](evidence/sui-payments-funded-8000-a1-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-8000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-8000-a1-resources.jsonl.xz)
+
+Rebuild the summary and compressed evidence for a completed funded run
+from its raw files:
+
+```sh
+python3 sui-summarize.py runs/sui-payment-funded-8000-a1 \
+  runs/sui-payments-funded-8000-a1-resources.jsonl evidence/sui-payments-funded-8000-a1
+```

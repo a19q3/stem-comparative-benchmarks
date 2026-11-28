@@ -1,0 +1,69 @@
+{
+  "seeded_objects": 1440000,
+  "fixture_genesis_sha256": "8c32c60f88f93abadd3a4c68323429480be13dba6dde990ef2017906d85c4713",
+  "target_qps": 8000,
+  "driver_seconds": 180.001225098,
+  "in_flight_ratio": 5,
+  "transfer_accounts": 2,
+  "driver_success_txns": 699576,
+  "driver_success_commands": 699576,
+  "driver_errors": 0,
+  "official_report_success_per_second": 3886.506881378848,
+  "driver_p50_ms": 9079,
+  "driver_p99_ms": 21759,
+  "driver_in_flight_peak_observed": 40000,
+  "prometheus_samples": 167,
+  "prometheus_near_minute_boundaries": [
+    {
+      "benchmark_elapsed_seconds": 60,
+      "in_flight_attempts": 38873,
+      "completed_submit_attempts": 221838,
+      "successful_responses": 221838
+    },
+    {
+      "benchmark_elapsed_seconds": 120,
+      "in_flight_attempts": 39757,
+      "completed_submit_attempts": 460171,
+      "successful_responses": 460171
+    }
+  ],
+  "last_prometheus_sample": {
+    "benchmark_elapsed_seconds": 180,
+    "in_flight_attempts": 8016,
+    "completed_submit_attempts": 701589,
+    "successful_responses": 701589
+  },
+  "executed_checkpoints_after_drain": [
+    2668,
+    2668,
+    2668,
+    2668
+  ],
+  "resource_interval_covers_observed_driver_only": true,
+  "resource_interval_seconds": 179.295215882,
+  "cgroup_cpu_seconds": 4218.932472,
+  "cgroup_mean_cpu_cores": 23.530647213568802,
+  "cgroup_lifetime_memory_peak_at_last_active_sample": 24950480896,
+  "validator_rss_high_water_bytes": [
+    4686245888,
+    4983377920,
+    4635635712,
+    4581429248
+  ],
+  "read_fullnode_rss_high_water_bytes": 3214602240,
+  "cgroup_device_deltas": {
+    "259:1": {
+      "rbytes": 831447040,
+      "wbytes": 10339999744
+    },
+    "259:0": {
+      "rbytes": 800829440,
+      "wbytes": 5878829056
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "b102920671dca6bdfdec61e60b838efb6eab569d3f649763cba0b0e44a4196f4",
+    "visibility.jsonl": "beb5ac3f7b1aa92672bb9e5af0e1c44d08c5a95e196e65f9fe57ddbdf0037cf0",
+    "resources.jsonl": "373f73dd3acca0aed5fadfc6e603feca302a6c01d68f8f8e6bd23ff4f3ac8b0b"
+  }
+}
