@@ -201,6 +201,21 @@ transfer-account count from the first 1,000/s run.
 [Validator trace](evidence/sui-payments-2000-a2-visibility.jsonl.xz) ·
 [Pinned gas bank](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/bank.rs)
 
+A fresh clone of the funded 1.44 million-object fixture used in the
+4,000–20,000/s runs yielded 313,645 successful transactions and commands
+at the 2,000/s target. The 180-second report gave 1,742.44 replies/s,
+p99 of 6.679 s and zero errors. The driver reached its 10,000-request
+in-flight limit. All validators executed checkpoint 2498 after drain.
+The service averaged 8.93 CPU cores over the active resource samples
+and reached 14.11 GB lifetime peak memory. The same rate under the
+earlier genesis was 1,744.32 replies/s. This reproduces the driver
+response range across two genesis funding setups.
+[Funded run summary](evidence/sui-payments-funded-2000-a1.json) ·
+[Official report](evidence/sui-payments-funded-2000-a1-report.txt) ·
+[Driver observation](evidence/sui-payments-funded-2000-a1-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-2000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-2000-a1-resources.jsonl.xz)
+
 ## Aptos local fixture
 
 Build Forge and Transaction Emitter from the pinned revision with the
