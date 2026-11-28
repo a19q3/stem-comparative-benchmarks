@@ -1,0 +1,58 @@
+{
+  "target_tps": 3000,
+  "seed_account_requests": 1440000,
+  "configured_seconds": 180,
+  "cgroup_memory_max_bytes": 25769803776,
+  "cgroup_swap_max_bytes": 0,
+  "result": "oom-kill",
+  "oom_victim_executable": "aptos-node",
+  "complete_driver_totals": false,
+  "observed_samples_before_termination": 16,
+  "last_cgroup_and_validator_sample": {
+    "time_ns": 1795901446397485473,
+    "current_bytes": 25769803776,
+    "memory_bytes": {
+      "anon": 25545744384,
+      "file": 36122624,
+      "kernel": 187863040,
+      "slab": 68953200,
+      "active_file": 1585152,
+      "inactive_file": 16318464
+    },
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 100976,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 4975
+    },
+    "validators": [
+      {
+        "VmHWM": 6248501248,
+        "VmRSS": 6213545984,
+        "RssAnon": 6208782336,
+        "RssFile": 4763648
+      },
+      {
+        "VmHWM": 6175612928,
+        "VmRSS": 6108483584,
+        "RssAnon": 6103625728,
+        "RssFile": 4857856
+      },
+      {
+        "VmHWM": 6173921280,
+        "VmRSS": 6135320576,
+        "RssAnon": 6130466816,
+        "RssFile": 4853760
+      },
+      {
+        "VmHWM": 6275334144,
+        "VmRSS": 6155141120,
+        "RssAnon": 6150320128,
+        "RssFile": 4820992
+      }
+    ]
+  }
+}

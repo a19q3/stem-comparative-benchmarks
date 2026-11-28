@@ -284,6 +284,18 @@ this release configuration and workload.
 [First 4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json) ·
 [4,000/s repeat](evidence/aptos-payments-4000-a2-oom.json)
 
+At a 3,000/s target, another default-configuration run also ended at the
+24 GiB cgroup ceiling without complete Emitter results. In the final
+sample, the group held 25,545,744,384 anonymous bytes and 36,122,624
+file-backed bytes. Four validator RSS counters ranged from roughly
+6.11 to 6.21 GB. The kernel reported killing an Aptos validator.
+AptosDB's default shared RocksDB cache capacity is 24 GiB per process.
+The memory sample does not attribute anonymous allocations to that cache.
+[Memory observation](evidence/aptos-payments-3000-a1-oom.json) ·
+[Sample trace](evidence/aptos-payments-3000-a1-memory-tail.jsonl.xz) ·
+[Pinned Aptos storage defaults](https://github.com/aptos-labs/aptos-core/blob/d7852a260780ff32200e7557895a43fe9f9e5918/config/src/config/storage_config.rs#L218)
+
+
 ### Sui 4,000/s setup controls
 
 The first Sui 4,000/s run stopped in the bank's setup transaction after
