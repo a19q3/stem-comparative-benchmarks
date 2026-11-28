@@ -464,3 +464,18 @@ from its raw files:
 python3 sui-summarize.py runs/sui-payment-funded-8000-a1 \
   runs/sui-payments-funded-8000-a1-resources.jsonl evidence/sui-payments-funded-8000-a1
 ```
+
+At a 12,000/s target on the same fixture, the official 180-second report
+counted 627,653 successes and 49 errors, at 3,486.82 replies/s and p99 of
+37.343 s. The driver reached 60,000 requests in flight and logged timeout
+and retry activity. The success rate decreased about 10.3% from the
+8,000/s target and p99 increased about 71.6%. The sampled active driver
+interval covered 179.12 seconds, averaging 22.34 cgroup CPU cores and
+reaching a 23.56 GB memory peak. All four validators executed checkpoint
+2831 after drain. This is one overload observation under the pinned
+driver and hardware budget. Per-transaction common visibility remains
+unmeasured.
+[Run summary](evidence/sui-payments-funded-12000-a1.json) ·
+[Driver observation](evidence/sui-payments-funded-12000-a1-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-12000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-12000-a1-resources.jsonl.xz)
