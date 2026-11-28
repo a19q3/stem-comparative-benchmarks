@@ -1,0 +1,8 @@
+Found new state (reference gas price and/or protocol config) from system state object = 1000
+2026-11-28T21:02:40.662551Z  INFO sui_benchmark::bank: Creating initilization coin of value 60006237840000000...
+2026-11-28T21:02:40.774934Z ERROR telemetry_subscribers: panicked at crates/sui-benchmark/src/bank.rs:190:13:
+Failed to create initilization coin for workload. panic.file="crates/sui-benchmark/src/bank.rs" panic.line=190 panic.column=13
+
+thread '<unnamed>' (1986317) panicked at crates/sui-benchmark/src/bank.rs:190:13:
+Failed to create initilization coin for workload.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

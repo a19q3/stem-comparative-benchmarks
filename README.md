@@ -269,6 +269,16 @@ this particular release configuration and workload.
 [2,000/s drain trace](evidence/aptos-payments-2000-a1-drain.jsonl.xz) ·
 [4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json)
 
+### Sui 4,000/s setup controls
+
 The first Sui 4,000/s run stopped in the bank's setup transaction after
 requesting 60,006,237,840,000,000 MIST for its initialization coin.
-[Setup trace](evidence/sui-payments-4000-a1-setup-failure.log)
+A follow-up completed checkpointed consolidation of three genesis gas
+coins into a single coin. Stress again stopped on its initialization
+transaction. The official direct validator driver chooses a random
+genesis gas object owned by the configured sponsor. Gas consolidation
+on one object did not guarantee that the driver would pick it.
+[First setup trace](evidence/sui-payments-4000-a1-setup-failure.log) ·
+[Consolidation](evidence/sui-payments-4000-a3-gas-setup.json) ·
+[Follow-up trace](evidence/sui-payments-4000-a3-setup-failure.log) ·
+[Pinned driver selection](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/benchmark_setup.rs#L186)

@@ -6,5 +6,7 @@
   "memory_swap_max_bytes": 0,
   "seed_account_requests": 1440000,
   "result": "oom-kill",
-  "complete_driver_totals": false
+  "complete_driver_totals": false,
+  "oom_scope": "study cgroup",
+  "oom_victim_executable": "aptos-node"
 }
