@@ -1,0 +1,10 @@
+{
+  "offered_rate": 4000,
+  "arm": "aptos",
+  "duration_configured": 180,
+  "memory_max_bytes": 25769803776,
+  "memory_swap_max_bytes": 0,
+  "seed_account_requests": 1440000,
+  "result": "oom-kill",
+  "complete_driver_totals": false
+}

@@ -96,6 +96,11 @@ acknowledged writes observed by the end of drain was 2,074.009 ms.
 Offline replay reproduced both counts at certified height 2068.
 [Measurement and report digest](evidence/stem-payments-2000-a1.json)
 
+At 4,000/s offered, Stem admitted all 720,000 writes. All four validators
+observed 717,616 within the 180-second window, or 3,986.76/s, and all 720,000
+by drain. Offline replay reproduced both counts through height 1826.
+[Measurement and report digest](evidence/stem-payments-4000-a1.json)
+
 ## First Sui payment run
 
 Keep the seed stores stopped while reflinking them. The official stress
@@ -251,3 +256,19 @@ That watermark includes other ledger activity. A matching transaction
 cohort and confirmation clock are needed for a cross-chain ranking.
 [Emitter and replica evidence](evidence/aptos-payments-1000-a2.json) ·
 [Drain trace](evidence/aptos-payments-1000-a2-drain.jsonl.xz)
+
+
+The 2,000/s Aptos trial reported 360,060 submissions and commits, no
+expiry or submission failure, and 1,967.12 commits/s on the Emitter clock.
+The p99 was 1,800 ms across 7,120 samples. At the end of drain, all four
+validators reported ledger version 1925788. The 4,000/s attempt ended
+with a cgroup OOM kill before the Emitter published complete results
+under the same 24 GiB cap. Treat this as a resource-budget failure for
+this particular release configuration and workload.
+[2,000/s Emitter report](evidence/aptos-payments-2000-a1.json) ·
+[2,000/s drain trace](evidence/aptos-payments-2000-a1-drain.jsonl.xz) ·
+[4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json)
+
+The first Sui 4,000/s run stopped in the bank's setup transaction after
+requesting 60,006,237,840,000,000 MIST for its initialization coin.
+[Setup trace](evidence/sui-payments-4000-a1-setup-failure.log)
