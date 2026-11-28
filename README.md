@@ -401,3 +401,25 @@ attribution and a repeatable sustainable rate remain open.
 [Visibility trace](evidence/sui-payments-funded-4000-a1-visibility.jsonl.xz) ·
 [Resource trace](evidence/sui-payments-funded-4000-a1-resources.jsonl.xz) ·
 [Pinned driver counter semantics](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/drivers/bench_driver.rs#L973-L1028)
+
+The 6,000/s target used the same full-size fixture and kept the driver
+settings, time window and resource limits. The official report counted
+642,400 successful transactions and commands, or 3,568.64 replies/s, with
+zero reported errors and p99 of 18.351 s. All four validators reached
+executed checkpoint 2599 after drain. The driver sampled 30,000 requests
+in flight, equal to the configured target multiplied by the in-flight
+ratio. At its sampled seconds 60, 120 and 179, the independent cumulative
+success counter read 189,113, 422,151 and 645,972. The continuous counter
+and the official aggregated report disagree. Keep each with its own clock
+and use the official report for the reported rate and latency.
+
+The resource trace covers 178.37 seconds between samples of the active
+driver. The service averaged 21.14 CPU cores over that interval and had
+reached a lifetime memory peak of 21.31 GB. The device counters include
+all four validators, the read fullnode and the driver. This is one load
+point with a constrained generator. The rate of per-transaction common
+checkpoint execution remains unmeasured.
+[Run summary](evidence/sui-payments-funded-6000-a1.json) ·
+[Driver observation](evidence/sui-payments-funded-6000-a1-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-6000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-6000-a1-resources.jsonl.xz)

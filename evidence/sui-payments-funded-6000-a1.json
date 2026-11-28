@@ -1,0 +1,75 @@
+{
+  "seeded_objects": 1440000,
+  "fixture_genesis_sha256": "8c32c60f88f93abadd3a4c68323429480be13dba6dde990ef2017906d85c4713",
+  "target_qps": 6000,
+  "driver_seconds": 180.012535203,
+  "in_flight_ratio": 5,
+  "transfer_accounts": 2,
+  "driver_success_txns": 642400,
+  "driver_success_commands": 642400,
+  "driver_errors": 0,
+  "official_report_success_per_second": 3568.640368714134,
+  "driver_p50_ms": 7147,
+  "driver_p99_ms": 18351,
+  "driver_in_flight_peak_observed": 30000,
+  "prometheus_samples": 168,
+  "prometheus_near_minute_boundaries": [
+    {
+      "benchmark_elapsed_seconds": 60,
+      "in_flight_attempts": 29327,
+      "completed_submit_attempts": 189112,
+      "successful_responses": 189113
+    },
+    {
+      "benchmark_elapsed_seconds": 120,
+      "in_flight_attempts": 29115,
+      "completed_submit_attempts": 422151,
+      "successful_responses": 422151
+    },
+    {
+      "benchmark_elapsed_seconds": 179,
+      "in_flight_attempts": 25929,
+      "completed_submit_attempts": 645971,
+      "successful_responses": 645972
+    }
+  ],
+  "last_prometheus_sample": {
+    "benchmark_elapsed_seconds": 180,
+    "in_flight_attempts": 12175,
+    "completed_submit_attempts": 650533,
+    "successful_responses": 650533
+  },
+  "executed_checkpoints_after_drain": [
+    2599,
+    2599,
+    2599,
+    2599
+  ],
+  "resource_interval_covers_observed_driver_only": true,
+  "resource_interval_seconds": 178.374065496,
+  "cgroup_cpu_seconds": 3770.170854,
+  "cgroup_mean_cpu_cores": 21.13631734252615,
+  "cgroup_lifetime_memory_peak_at_last_active_sample": 21306945536,
+  "validator_rss_high_water_bytes": [
+    4157759488,
+    4162707456,
+    3991498752,
+    4077875200
+  ],
+  "read_fullnode_rss_high_water_bytes": 3085717504,
+  "cgroup_device_deltas": {
+    "259:0": {
+      "rbytes": 537350144,
+      "wbytes": 4621537280
+    },
+    "259:1": {
+      "rbytes": 1091207168,
+      "wbytes": 9522712576
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "51ee1fda23e02bde5283ffa247bad41b9d490ef26cd215f62c9db22a22728c6e",
+    "visibility.jsonl": "90fee06d9a6a860b53dd926be6e231f6991160184879d3255342ad3cde3316d0",
+    "resources.jsonl": "1bd5ff9e0771831ecdb7206af8d95ee9d71b9f91b601dcbdee86df52b310b85c"
+  }
+}
