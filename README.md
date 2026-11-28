@@ -69,6 +69,25 @@ fixture immutable and reflink its stores for each payment run.
 [Full-size seed result](evidence/sui-seed-1440000.json)
 
 
+## First Stem payment run
+
+Use `stem-payments.py` with a Native V1 qualification kit and external-driver
+trial prepared from the same topology and genesis. The runner checks the
+pinned node, harness and funding digests, then reflinks the four funded
+databases and starts an isolated loopback network. The archive captures
+signed transactions, committed Headers and the finality certificate. Offline
+replay authenticates the archive and recomputes the common confirmation
+counts. The runner retains the compressed report and discards the trial
+database copies.
+
+In the first 180-second trial, all 180,000 scheduled writes were admitted
+and observed committed by all four validators. They observed 179,621 within
+the offer window, or 997.89/s. Write-to-common-visibility p99 was 1,345.753 ms
+including the drain population. Independent replay reproduced both counts
+and authenticated the chain through height 2191. This is a single payment
+rehearsal at a 1,000/s offer, below the rates needed to find saturation.
+[Measurement and report digest](evidence/stem-payments-1000-a1.json)
+
 ## First Sui payment run
 
 Keep the seed stores stopped while reflinking them. The official stress
