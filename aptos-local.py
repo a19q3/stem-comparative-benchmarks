@@ -11,6 +11,7 @@ import re
 import signal
 from tempfile import TemporaryDirectory
 import subprocess
+from threading import Event, Thread
 import time
 from urllib.request import urlopen
 
@@ -49,6 +50,53 @@ def ledger_info(target):
 
 def ledger(target):
     return int(ledger_info(target)["ledger_version"])
+
+
+def storage_metrics(port):
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/metrics", timeout=0.75) as response:
+            lines = response.read().decode().splitlines()
+    except OSError:
+        return None
+    samples = {}
+    for line in lines:
+        metric, _, value = line.rpartition(" ")
+        if (metric.startswith("aptos_jemalloc_stats{")
+                or metric.startswith('aptos_storage_gauge{name="hot_state_')
+                or (metric.startswith(("aptos_rocksdb_properties{", "aptos_rocksdb_shard_properties{"))
+                    and any(field in metric for field in ("block-cache-usage", "block-cache-capacity", "size-all-mem-tables")))):
+            samples[metric] = int(float(value))
+    return samples
+
+
+@contextmanager
+def sample_storage_metrics(swarm, path):
+    ports = []
+    for config in sorted(swarm.glob("*/node.yaml")):
+        match = re.search(r"^inspection_service:\n  port: (\d+)$", config.read_text(), re.M)
+        if not match:
+            raise ValueError(f"missing inspection port for validator {config.parent.name}")
+        ports.append(int(match[1]))
+    if len(set(ports)) != 4:
+        raise ValueError("storage metrics require four different inspection ports")
+    stop = Event()
+    with path.open("x", buffering=1) as trace:
+        def collect():
+            while not stop.is_set():
+                for index, port in enumerate(ports):
+                    if stop.is_set():
+                        return
+                    at = time.time_ns()
+                    print(json.dumps({"wall_time_ns": at, "validator": index, "samples": storage_metrics(port)}), file=trace)
+                stop.wait(5)
+
+        sampler = Thread(target=collect, name="aptos-storage-metrics")
+        sampler.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            sampler.join()
 
 
 @contextmanager
@@ -190,6 +238,8 @@ def main():
     parser.add_argument("--drain", type=int, default=45)
     parser.add_argument("--shared-block-cache-mib", type=int,
                         help="override the AptosDB shared RocksDB cache in each cloned validator")
+    parser.add_argument("--sample-storage-metrics", action="store_true",
+                        help="capture allocator and database counters for a diagnostic payment run")
 
     parser.add_argument("--seed-batch", type=int, default=60_000,
                         help="max accounts per minter invocation")
@@ -210,6 +260,8 @@ def main():
         parser.error("--seed requires a payment run")
     if args.shared_block_cache_mib is not None and (args.seed is None or args.shared_block_cache_mib < 1):
         parser.error("--shared-block-cache-mib requires a payment fixture and a positive size")
+    if args.sample_storage_metrics and args.seed is None:
+        parser.error("--sample-storage-metrics requires a payment fixture")
     output = args.out.resolve()
     if not args.resume:
         output.mkdir(mode=0o700, parents=True)
@@ -245,6 +297,8 @@ def main():
                     settings = f"  rocksdb_configs:\n    shared_block_cache_size: {size}\n"
                     config_text = config_text[:storage.end()] + settings + config_text[storage.end():]
                 config.write_text(config_text)
+        if args.sample_storage_metrics:
+            scope.enter_context(sample_storage_metrics(swarm, output / "storage-metrics.jsonl"))
         targets, before = scope.enter_context(
             running_swarm(node, forge, swarm, group, reopen=args.resume or args.seed is not None,
                           logs=output if args.seed else None)

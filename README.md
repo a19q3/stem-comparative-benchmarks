@@ -338,6 +338,23 @@ the memory limit. The run has no complete throughput or latency totals.
 [Memory outcome](evidence/aptos-payments-3000-cache512-a1-oom.json) ·
 [Resource trace](evidence/aptos-payments-3000-cache512-a1-resources.jsonl.xz)
 
+An additional diagnostic reran the 512 MiB shared-cache setting with
+`--sample-storage-metrics`. The option queries the four private Aptos
+inspection endpoints and retains jemalloc, RocksDB block-cache and
+memtable, and hot-state counters. An out-of-memory kill again stopped a
+validator before the Emitter published totals. The final four-process
+cgroup sample held about 25.56 GB of anonymous memory. The last usable
+component samples arrived 21.2 to 26.5 seconds earlier. At those samples,
+each validator reported about 4.77–4.84 GB allocated and 5.56–5.72 GB
+resident in jemalloc. The highest reported usage of the shared cache was
+about 313 MB per process. The reported hot-state key and value payloads
+totaled about 9.5 MB per process. Shared-cache gauges can repeat across
+column families. The two traces constrain the attribution and leave the
+allocation sites and the final seconds near the cap unresolved.
+[Diagnostic summary](evidence/aptos-payments-3000-diagnostic-a1.json) ·
+[Allocator and storage metrics](evidence/aptos-payments-3000-diagnostic-a1-storage-metrics.jsonl.xz) ·
+[Cgroup trace](evidence/aptos-payments-3000-diagnostic-a1-resources.jsonl.xz)
+
 
 ### Sui 4,000/s setup controls
 

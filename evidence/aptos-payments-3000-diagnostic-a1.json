@@ -1,0 +1,301 @@
+{
+  "offer_tps": 3000,
+  "configured_seconds": 180,
+  "seed_account_requests": 1440000,
+  "cgroup_memory_max_bytes": 25769803776,
+  "cgroup_swap_max_bytes": 0,
+  "shared_rocksdb_block_cache_mib_per_validator": 512,
+  "result": "oom-kill",
+  "oom_victim_executable": "aptos-node",
+  "complete_emitter_totals": false,
+  "last_component_sample_by_validator": {
+    "0": {
+      "wall_time_ns": 1795904259170053805,
+      "seconds_before_last_full_cgroup_sample": 21.401248062,
+      "jemalloc": {
+        "active_bytes": 5133922304,
+        "allocated_bytes": 4813182136,
+        "dirty_bytes": 436998144,
+        "hpa_empty_slabs_active_huge_bytes": 0,
+        "hpa_empty_slabs_active_nonhuge_bytes": 0,
+        "hpa_empty_slabs_dirty_huge_bytes": 0,
+        "hpa_empty_slabs_dirty_nonhuge_bytes": 3047424,
+        "hpa_empty_slabs_npageslabs_huge": 0,
+        "hpa_empty_slabs_npageslabs_nonhuge": 28,
+        "hpa_full_slabs_active_huge_bytes": 295698432,
+        "hpa_full_slabs_active_nonhuge_bytes": 213909504,
+        "hpa_full_slabs_dirty_huge_bytes": 0,
+        "hpa_full_slabs_dirty_nonhuge_bytes": 0,
+        "hpa_full_slabs_npageslabs_huge": 141,
+        "hpa_full_slabs_npageslabs_nonhuge": 102,
+        "hpa_ndehugifies": 33,
+        "hpa_nhugifies": 402,
+        "hpa_npurge_passes": 779,
+        "hpa_npurges": 17095,
+        "hpa_sec_bytes": 54755328,
+        "mapped_bytes": 3979264000,
+        "metadata_bytes": 96761792,
+        "metadata_thp_pages": 0,
+        "muzzy_bytes": 96722944,
+        "resident_bytes": 5648388096,
+        "retained_bytes": 3871948800,
+        "tcache_bytes": 243634640
+      },
+      "hot_state_reported": {
+        "hot_state_commit_backlog": 0,
+        "hot_state_deferred_merge_old_views": 0,
+        "hot_state_deferred_merge_version_lag": 0,
+        "hot_state_items": 41700,
+        "hot_state_key_bytes": 1334400,
+        "hot_state_max_lru_hot_since_version": 1543723,
+        "hot_state_min_lru_hot_since_version": 1543657,
+        "hot_state_value_bytes": 8210484
+      },
+      "highest_reported_shared_block_cache_usage_bytes": 313138920,
+      "highest_reported_column_family_memtable_bytes": 58722304
+    },
+    "1": {
+      "wall_time_ns": 1795904259416223086,
+      "seconds_before_last_full_cgroup_sample": 21.155078781,
+      "jemalloc": {
+        "active_bytes": 5083451392,
+        "allocated_bytes": 4772106064,
+        "dirty_bytes": 394485760,
+        "hpa_empty_slabs_active_huge_bytes": 0,
+        "hpa_empty_slabs_active_nonhuge_bytes": 0,
+        "hpa_empty_slabs_dirty_huge_bytes": 0,
+        "hpa_empty_slabs_dirty_nonhuge_bytes": 5398528,
+        "hpa_empty_slabs_npageslabs_huge": 0,
+        "hpa_empty_slabs_npageslabs_nonhuge": 28,
+        "hpa_full_slabs_active_huge_bytes": 392167424,
+        "hpa_full_slabs_active_nonhuge_bytes": 222298112,
+        "hpa_full_slabs_dirty_huge_bytes": 0,
+        "hpa_full_slabs_dirty_nonhuge_bytes": 0,
+        "hpa_full_slabs_npageslabs_huge": 187,
+        "hpa_full_slabs_npageslabs_nonhuge": 106,
+        "hpa_ndehugifies": 42,
+        "hpa_nhugifies": 435,
+        "hpa_npurge_passes": 742,
+        "hpa_npurges": 18236,
+        "hpa_sec_bytes": 53944320,
+        "mapped_bytes": 3921555456,
+        "metadata_bytes": 97887296,
+        "metadata_thp_pages": 0,
+        "muzzy_bytes": 92938240,
+        "resident_bytes": 5556981760,
+        "retained_bytes": 3854684160,
+        "tcache_bytes": 228231952
+      },
+      "hot_state_reported": {
+        "hot_state_commit_backlog": 0,
+        "hot_state_deferred_merge_old_views": 0,
+        "hot_state_deferred_merge_version_lag": 0,
+        "hot_state_items": 41700,
+        "hot_state_key_bytes": 1334400,
+        "hot_state_max_lru_hot_since_version": 1543723,
+        "hot_state_min_lru_hot_since_version": 1543657,
+        "hot_state_value_bytes": 8210484
+      },
+      "highest_reported_shared_block_cache_usage_bytes": 312468712,
+      "highest_reported_column_family_memtable_bytes": 58722304
+    },
+    "2": {
+      "wall_time_ns": 1795904254090581699,
+      "seconds_before_last_full_cgroup_sample": 26.480720168,
+      "jemalloc": {
+        "active_bytes": 5162930176,
+        "allocated_bytes": 4837496232,
+        "dirty_bytes": 478982144,
+        "hpa_empty_slabs_active_huge_bytes": 0,
+        "hpa_empty_slabs_active_nonhuge_bytes": 0,
+        "hpa_empty_slabs_dirty_huge_bytes": 0,
+        "hpa_empty_slabs_dirty_nonhuge_bytes": 2785280,
+        "hpa_empty_slabs_npageslabs_huge": 0,
+        "hpa_empty_slabs_npageslabs_nonhuge": 19,
+        "hpa_full_slabs_active_huge_bytes": 331350016,
+        "hpa_full_slabs_active_nonhuge_bytes": 232783872,
+        "hpa_full_slabs_dirty_huge_bytes": 0,
+        "hpa_full_slabs_dirty_nonhuge_bytes": 0,
+        "hpa_full_slabs_npageslabs_huge": 158,
+        "hpa_full_slabs_npageslabs_nonhuge": 111,
+        "hpa_ndehugifies": 40,
+        "hpa_nhugifies": 443,
+        "hpa_npurge_passes": 785,
+        "hpa_npurges": 17882,
+        "hpa_sec_bytes": 53886976,
+        "mapped_bytes": 4044906496,
+        "metadata_bytes": 96142976,
+        "metadata_thp_pages": 0,
+        "muzzy_bytes": 110215168,
+        "resident_bytes": 5719379968,
+        "retained_bytes": 3863977984,
+        "tcache_bytes": 242942512
+      },
+      "hot_state_reported": {
+        "hot_state_commit_backlog": 0,
+        "hot_state_deferred_merge_old_views": 0,
+        "hot_state_deferred_merge_version_lag": 0,
+        "hot_state_items": 41700,
+        "hot_state_key_bytes": 1334400,
+        "hot_state_max_lru_hot_since_version": 1543723,
+        "hot_state_min_lru_hot_since_version": 1543657,
+        "hot_state_value_bytes": 8210484
+      },
+      "highest_reported_shared_block_cache_usage_bytes": 312422752,
+      "highest_reported_column_family_memtable_bytes": 58722304
+    },
+    "3": {
+      "wall_time_ns": 1795904254131685028,
+      "seconds_before_last_full_cgroup_sample": 26.439616839,
+      "jemalloc": {
+        "active_bytes": 5078716416,
+        "allocated_bytes": 4765240504,
+        "dirty_bytes": 487505920,
+        "hpa_empty_slabs_active_huge_bytes": 0,
+        "hpa_empty_slabs_active_nonhuge_bytes": 0,
+        "hpa_empty_slabs_dirty_huge_bytes": 0,
+        "hpa_empty_slabs_dirty_nonhuge_bytes": 3735552,
+        "hpa_empty_slabs_npageslabs_huge": 0,
+        "hpa_empty_slabs_npageslabs_nonhuge": 25,
+        "hpa_full_slabs_active_huge_bytes": 348127232,
+        "hpa_full_slabs_active_nonhuge_bytes": 216006656,
+        "hpa_full_slabs_dirty_huge_bytes": 0,
+        "hpa_full_slabs_dirty_nonhuge_bytes": 0,
+        "hpa_full_slabs_npageslabs_huge": 166,
+        "hpa_full_slabs_npageslabs_nonhuge": 103,
+        "hpa_ndehugifies": 38,
+        "hpa_nhugifies": 437,
+        "hpa_npurge_passes": 1018,
+        "hpa_npurges": 21159,
+        "hpa_sec_bytes": 53686272,
+        "mapped_bytes": 4005421056,
+        "metadata_bytes": 98193824,
+        "metadata_thp_pages": 0,
+        "muzzy_bytes": 92196864,
+        "resident_bytes": 5645357056,
+        "retained_bytes": 3880919040,
+        "tcache_bytes": 235330304
+      },
+      "hot_state_reported": {
+        "hot_state_commit_backlog": 0,
+        "hot_state_deferred_merge_old_views": 0,
+        "hot_state_deferred_merge_version_lag": 0,
+        "hot_state_items": 41582,
+        "hot_state_key_bytes": 1330624,
+        "hot_state_max_lru_hot_since_version": 1543785,
+        "hot_state_min_lru_hot_since_version": 1543754,
+        "hot_state_value_bytes": 8182692
+      },
+      "highest_reported_shared_block_cache_usage_bytes": 312630148,
+      "highest_reported_column_family_memtable_bytes": 58722304
+    }
+  },
+  "last_full_cgroup_sample": {
+    "kind": "sample",
+    "wall_time_ns": 1795904280571301867,
+    "monotonic_time_ns": 213503294223521,
+    "memory_current_bytes": 25769766912,
+    "memory_peak_bytes": 25769910272,
+    "memory_stat_bytes": {
+      "anon": 25559982080,
+      "file": 29855744,
+      "kernel": 179929088,
+      "slab": 62703256,
+      "active_file": 2330624,
+      "inactive_file": 14061568
+    },
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 44862,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 4382
+    },
+    "cpu_stat": {
+      "usage_usec": 2605800668,
+      "user_usec": 1720025372,
+      "system_usec": 885775296,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "device_io_stat": {
+      "259:0": {
+        "rbytes": 44109824,
+        "wbytes": 5024346112,
+        "rios": 2808,
+        "wios": 328243,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "259:1": {
+        "rbytes": 7515439104,
+        "wbytes": 9998585856,
+        "rios": 389754,
+        "wios": 816336,
+        "dbytes": 0,
+        "dios": 0
+      }
+    },
+    "validators": [
+      {
+        "pid": 2353395,
+        "start_ticks": 21334372,
+        "user_ticks": 42879,
+        "system_ticks": 23468,
+        "rss_bytes": {
+          "VmRSS": 6213439488,
+          "VmHWM": 6239657984,
+          "RssAnon": 6210097152,
+          "RssFile": 3342336
+        }
+      },
+      {
+        "pid": 2353396,
+        "start_ticks": 21334373,
+        "user_ticks": 42820,
+        "system_ticks": 19881,
+        "rss_bytes": {
+          "VmRSS": 6116139008,
+          "VmHWM": 6166601728,
+          "RssAnon": 6112845824,
+          "RssFile": 3293184
+        }
+      },
+      {
+        "pid": 2353397,
+        "start_ticks": 21334373,
+        "user_ticks": 42515,
+        "system_ticks": 22081,
+        "rss_bytes": {
+          "VmRSS": 6188744704,
+          "VmHWM": 6259195904,
+          "RssAnon": 6185357312,
+          "RssFile": 3387392
+        }
+      },
+      {
+        "pid": 2353398,
+        "start_ticks": 21334373,
+        "user_ticks": 41724,
+        "system_ticks": 20292,
+        "rss_bytes": {
+          "VmRSS": 6106906624,
+          "VmHWM": 6166204416,
+          "RssAnon": 6103564288,
+          "RssFile": 3342336
+        }
+      }
+    ]
+  },
+  "raw_sha256": {
+    "resources.jsonl": "34549521c54bf640eabb2ea0a8f5666dab1719e4181fda7566329d1f9cb4a02a",
+    "storage-metrics.jsonl": "bc0a3f724e3709fd09d3c8fc9caffdac4485281cff1e1d0ca8489f2e30756374"
+  }
+}
