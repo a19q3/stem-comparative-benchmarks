@@ -467,6 +467,20 @@ on all replicas and the sustainable boundary still require qualification.
 [Visibility and driver counters](evidence/sui-payments-funded-8000-a1-visibility.jsonl.xz) ·
 [Resource trace](evidence/sui-payments-funded-8000-a1-resources.jsonl.xz)
 
+A fresh clone at the same 8,000/s target yielded 713,005 successful
+transactions and commands and zero reported errors. Its official rate
+was 3,956.11 replies/s, 1.8% above the first run, and p99 was 20.031 s.
+The sampled driver again reached 40,000 in flight. All four validators
+executed through checkpoint 2675 after drain. The matched resource
+samples covered 180.49 seconds and averaged 23.19 cgroup CPU cores.
+The lifetime memory peak at the last active sample was 25.02 GB.
+These two runs reproduce a driver-response band under in-flight pressure.
+[Repeat summary](evidence/sui-payments-funded-8000-a2.json) ·
+[Official report](evidence/sui-payments-funded-8000-a2-report.txt) ·
+[Driver observation](evidence/sui-payments-funded-8000-a2-observation.json.xz) ·
+[Visibility and driver counters](evidence/sui-payments-funded-8000-a2-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-8000-a2-resources.jsonl.xz)
+
 Rebuild the summary and compressed evidence for a completed funded run
 from its raw files:
 
