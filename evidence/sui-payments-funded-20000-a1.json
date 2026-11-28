@@ -1,0 +1,69 @@
+{
+  "seeded_objects": 1440000,
+  "fixture_genesis_sha256": "8c32c60f88f93abadd3a4c68323429480be13dba6dde990ef2017906d85c4713",
+  "target_qps": 20000,
+  "driver_seconds": 180.016526262,
+  "in_flight_ratio": 5,
+  "transfer_accounts": 2,
+  "driver_success_txns": 449581,
+  "driver_success_commands": 449581,
+  "driver_errors": 67697,
+  "official_report_success_per_second": 2497.4429255771215,
+  "driver_p50_ms": 19023,
+  "driver_p99_ms": 59743,
+  "driver_in_flight_peak_observed": 100000,
+  "prometheus_samples": 173,
+  "prometheus_near_minute_boundaries": [
+    {
+      "benchmark_elapsed_seconds": 60,
+      "in_flight_attempts": 99847,
+      "completed_submit_attempts": 124713,
+      "successful_responses": 124713
+    },
+    {
+      "benchmark_elapsed_seconds": 120,
+      "in_flight_attempts": 99990,
+      "completed_submit_attempts": 340370,
+      "successful_responses": 297419
+    }
+  ],
+  "last_prometheus_sample": {
+    "benchmark_elapsed_seconds": 180,
+    "in_flight_attempts": 12527,
+    "completed_submit_attempts": 522050,
+    "successful_responses": 452705
+  },
+  "executed_checkpoints_after_drain": [
+    3222,
+    3222,
+    3222,
+    3222
+  ],
+  "resource_interval_covers_observed_driver_only": true,
+  "resource_interval_seconds": 181.834810032,
+  "cgroup_cpu_seconds": 3020.673448,
+  "cgroup_mean_cpu_cores": 16.61218469372509,
+  "cgroup_lifetime_memory_peak_at_last_active_sample": 24785088512,
+  "validator_rss_high_water_bytes": [
+    3513348096,
+    3504697344,
+    3716186112,
+    3565080576
+  ],
+  "read_fullnode_rss_high_water_bytes": 3302162432,
+  "cgroup_device_deltas": {
+    "259:1": {
+      "rbytes": 958816256,
+      "wbytes": 7503949824
+    },
+    "259:0": {
+      "rbytes": 716591104,
+      "wbytes": 2517770240
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "5bf972cd9fcd90f6fc466e74e87b85b22508f18ea5619e88e5a0f04d3d9cfc6b",
+    "visibility.jsonl": "7134526817262d3c7338bc1e2a2ac262c0657ee26b27f02f9e262e7088544dae",
+    "resources.jsonl": "5c8ddf9b6359aacf503b25163d58e24f9c90659e215a50c8651716b4d1318295"
+  }
+}

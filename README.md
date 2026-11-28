@@ -479,3 +479,27 @@ unmeasured.
 [Driver observation](evidence/sui-payments-funded-12000-a1-observation.json.xz) ·
 [Visibility and driver counters](evidence/sui-payments-funded-12000-a1-visibility.jsonl.xz) ·
 [Resource trace](evidence/sui-payments-funded-12000-a1-resources.jsonl.xz)
+
+At a 20,000/s target, the same funded fixture and official driver
+reported 449,581 successful transactions and commands and 67,697
+errors in 180.017 seconds. The successful-response rate was 2,497.44/s,
+about 35.7% below the 8,000/s run and 28.4% below the 12,000/s run.
+The p50 and p99 were 19.023 s and 59.743 s. The sampled driver reached
+the 100,000-request in-flight limit and logged 60-second timeouts.
+All four validators reached executed checkpoint 3222 after drain.
+The active resource interval covered 181.83 seconds, averaged 16.61
+cgroup CPU cores and reached a lifetime memory peak of 24.79 GB.
+
+The cumulative driver scrape showed 452,705 successes and 522,050
+completed attempts at elapsed second 180. The official report and the
+scrape use different aggregation windows. Driver errors can include
+transactions whose outcomes are unknown to the submitting worker.
+The checkpoint watermark therefore complements the response count.
+An independently linked transaction-level checkpoint trace and
+repeated sustainable trials are still required for a comparison
+against Stem's common-confirmation rate.
+[Run summary](evidence/sui-payments-funded-20000-a1.json) ·
+[Driver observation](evidence/sui-payments-funded-20000-a1-observation.json.xz) ·
+[Official report](evidence/sui-payments-funded-20000-a1-report.txt) ·
+[Visibility and driver counters](evidence/sui-payments-funded-20000-a1-visibility.jsonl.xz) ·
+[Resource trace](evidence/sui-payments-funded-20000-a1-resources.jsonl.xz)
