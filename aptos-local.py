@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import signal
+from tempfile import TemporaryDirectory
 import subprocess
 import time
 from urllib.request import urlopen
@@ -51,7 +52,7 @@ def ledger(target):
 
 
 @contextmanager
-def running_swarm(node, forge, swarm, group, *, reopen):
+def running_swarm(node, forge, swarm, group, *, reopen, logs=None):
     output = swarm.parent
     processes = []
     with ExitStack() as files:
@@ -60,7 +61,8 @@ def running_swarm(node, forge, swarm, group, *, reopen):
             if len(configs) != 4 or not (swarm / "root_key.bin").is_file():
                 raise ValueError("resume needs the original four Forge node configurations and root key")
             for config in configs:
-                stream = files.enter_context((config.parent / "resume.log").open("a"))
+                log_path = config.parent / "resume.log" if logs is None else logs / f"validator-{config.parent.name}.log"
+                stream = files.enter_context(log_path.open("a"))
                 processes.append(subprocess.Popen(
                     ["taskset", "-c", VALIDATOR_CPUS, node, "-f", config],
                     cwd=config.parent, env=dict(os.environ, RUST_LOG="warn"),
@@ -82,8 +84,10 @@ def running_swarm(node, forge, swarm, group, *, reopen):
             ))
         try:
             def cluster_ready():
-                if any(process.poll() is not None for process in processes):
-                    raise RuntimeError("Aptos node launcher stopped before the swarm was ready")
+                for index, process in enumerate(processes):
+                    code = process.poll()
+                    if code is not None:
+                        raise RuntimeError(f"Aptos launcher {index} stopped before readiness (exit {code})")
                 configs = sorted(swarm.glob("*/node.yaml"))
                 if len(configs) != 4 or not (swarm / "root_key.bin").is_file():
                     return None
@@ -146,6 +150,32 @@ def seed_progress(path, target, batch):
     return offset, ledger_floor
 
 
+
+def payment_statistics(log_path):
+    with log_path.open() as log:
+        totals, rate = None, None
+        for line in log:
+            if line.startswith("Total stats: "):
+                totals = line.removeprefix("Total stats: ").strip()
+            elif line.startswith("Average rate: "):
+                rate = line.removeprefix("Average rate: ").strip()
+    if totals is None or rate is None:
+        raise RuntimeError("Aptos emitter did not report completed workload statistics")
+    counters = re.fullmatch(r"submitted: (\d+), committed: (\d+), expired: (\d+), failed submission: (\d+)", totals)
+    if counters is None:
+        raise ValueError("unexpected Aptos emitter total statistics format")
+    submitted, committed, expired, failed = map(int, counters.groups())
+    if not 0 < committed <= submitted:
+        raise RuntimeError("Aptos emitter did not confirm any valid workload transactions")
+    return {
+        "submitted": submitted,
+        "committed": committed,
+        "expired": expired,
+        "failed_submission": failed,
+        "emitter_rates_and_latency": rate,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
@@ -156,6 +186,9 @@ def main():
     mode.add_argument("--seed-count", type=int, help="create accounts using the test genesis mint")
     mode.add_argument("--offer", type=int, help="target payment submits per second")
     parser.add_argument("--seconds", type=int, default=20)
+    parser.add_argument("--seed", type=Path, help="clone a completed Aptos fixture for a payment run")
+    parser.add_argument("--drain", type=int, default=45)
+
     parser.add_argument("--seed-batch", type=int, default=60_000,
                         help="max accounts per minter invocation")
 
@@ -164,13 +197,15 @@ def main():
                         help="restart nodes between seed batches once the cgroup reaches this size")
 
     args = parser.parse_args()
-    if min(args.seed_count if args.seed_count is not None else args.offer, args.seconds, args.seed_batch) < 1:
+    if min(args.seed_count if args.seed_count is not None else args.offer, args.seconds, args.seed_batch, args.drain) < 1:
         parser.error("count, offer and duration must be positive")
 
     if not 1 <= args.restart_gib < 24:
         parser.error("restart threshold must be below the 24 GiB cgroup limit")
     if args.resume and args.seed_count is None:
         parser.error("--resume requires a seed plan")
+    if args.seed and args.offer is None:
+        parser.error("--seed requires a payment run")
     output = args.out.resolve()
     if not args.resume:
         output.mkdir(mode=0o700, parents=True)
@@ -182,7 +217,26 @@ def main():
     progress_path = output / "seed-batches.jsonl"
     offset, ledger_floor = seed_progress(progress_path, args.seed_count, args.seed_batch) if args.resume else (0, 0)
     with ExitStack() as scope:
-        targets, before = scope.enter_context(running_swarm(node, forge, swarm, group, reopen=args.resume))
+        seed_accounts = None
+        if args.seed:
+            source = args.seed.resolve(strict=True)
+            seed_plan = json.loads((source / "observation.json").read_text())
+            seed_accounts = seed_plan["seed_requested"]
+            seeded, ledger_floor = seed_progress(
+                source / "seed-batches.jsonl", seed_accounts, seed_plan["seed_batch"],
+            )
+            if seeded != seed_accounts:
+                raise ValueError("the supplied seed inventory did not finish")
+            original = source / "swarm"
+            scratch = Path(scope.enter_context(TemporaryDirectory(prefix="aptos-stores-", dir=output)))
+            swarm = scratch / "swarm"
+            subprocess.run(["cp", "-a", "--reflink=always", original, swarm], check=True)
+            for config in swarm.glob("*/node.yaml"):
+                config.write_text(config.read_text().replace(str(original), str(swarm)))
+        targets, before = scope.enter_context(
+            running_swarm(node, forge, swarm, group, reopen=args.resume or args.seed is not None,
+                          logs=output if args.seed else None)
+        )
         if min(before) < ledger_floor:
             raise ValueError("reopened swarm is behind the last recorded seed batch")
 
@@ -197,6 +251,7 @@ def main():
                 raise RuntimeError(f"Aptos emitter exited with status {result.returncode}")
 
         restart_count = 0
+        stats = None
         if args.seed_count is not None:
             mode = "a" if args.resume else "x"
             with progress_path.open(mode) as progress:
@@ -229,13 +284,23 @@ def main():
                             raise RuntimeError("ledger regressed after recycling the seed workers")
                         restart_count += 1
         else:
+            accounts = ["--max-transactions-per-account", "10"] if args.seed else ["--num-accounts", "256"]
             with (output / "emitter.log").open("w") as log:
                 emit([
                     "emit-tx", "--target-tps", str(args.offer), "--duration", str(args.seconds),
-                    "--num-accounts", "256",
-                    "--expected-max-txns", str(max(10000, args.offer * args.seconds)),
+                    *accounts, "--expected-max-txns", str(max(10000, args.offer * args.seconds)),
                     "--transaction-type", "coin-transfer",
                 ], log, timeout=args.seconds + 150)
+            stats = payment_statistics(output / "emitter.log")
+            with (output / "drain.jsonl").open("w") as trace:
+                for elapsed in range(args.drain + 1):
+                    trace.write(json.dumps({
+                        "elapsed_seconds": elapsed,
+                        "ledger_versions": [ledger(target) for target in targets],
+                    }) + "\n")
+                    trace.flush()
+                    if elapsed < args.drain:
+                        time.sleep(1)
         after = [ledger(target) for target in targets]
         if any(new <= old for old, new in zip(before, after, strict=True)):
             raise RuntimeError("at least one validator did not advance during the trial")
@@ -244,6 +309,10 @@ def main():
             "seed_requested": args.seed_count, "offered_rate": args.offer,
             "seed_batch": args.seed_batch if args.seed_count else None, "resumed_offset": offset,
             "node_restarts": restart_count, "emitter_seconds": args.seconds if args.offer else None,
+            "seeded_accounts_before_driver": seed_accounts,
+            "transactions_per_account_batch": 10 if args.seed else None,
+            "drain_seconds": args.drain if args.offer else None,
+            "workload_statistics": stats,
         }
         (output / "observation.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))

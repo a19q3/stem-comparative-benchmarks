@@ -1,0 +1,31 @@
+{
+  "validators": 4,
+  "ledger_versions_before": [
+    1544044,
+    1544044,
+    1544044,
+    1544044
+  ],
+  "ledger_versions_after": [
+    1739798,
+    1739798,
+    1739798,
+    1739798
+  ],
+  "seed_requested": null,
+  "offered_rate": 1000,
+  "seed_batch": null,
+  "resumed_offset": 0,
+  "node_restarts": 0,
+  "emitter_seconds": 180,
+  "seeded_accounts_before_driver": 1440000,
+  "transactions_per_account_batch": 10,
+  "drain_seconds": 45,
+  "workload_statistics": {
+    "submitted": 180020,
+    "committed": 180020,
+    "expired": 0,
+    "failed_submission": 0,
+    "emitter_rates_and_latency": "committed: 983.21 txn/s, latency: 843.11 ms, (p50: 900 ms, p70: 900, p90: 1200 ms, p99: 2400 ms), latency samples: 3510"
+  }
+}

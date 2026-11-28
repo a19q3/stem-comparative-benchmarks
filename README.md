@@ -27,7 +27,7 @@ The current research manifest pins the Stem Native V1 source and official upstre
 - Sui uses `sui-node` and official `stress` from the same commit. Use transfer and shared-counter scenarios for startup checks. The one-shot genesis allocation hit the transaction's new-ID bound. Use regular finalized split and transfer transactions to fund a larger fixture and verify the resulting object inventory before driving load. [Release](https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.84.2) · [Benchmark crate](https://github.com/MystenLabs/sui/tree/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark)
 - Aptos uses its released node binary, Forge and Transaction Emitter built from the same locked source revision. Forge local mode supports the four-validator count and physical CPU affinity. Track the actual validator processes and pinned binary separately from the parent Forge process. [Release](https://github.com/aptos-labs/aptos-core/releases/tag/aptos-node-v1.50.1) · [Forge CLI](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/testsuite/forge-cli) · [Emitter](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/crates/transaction-emitter)
 
-Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node first served local REST and later committed the small four-validator transfer fixture below. Earlier smoke artifacts are unavailable. These observations establish no matched performance point. The Sui fixture now has 1.44 million created coins. Aptos's matched large-state transfer trial and common-finality comparisons remain to be measured.
+Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node first served local REST and later committed the small four-validator transfer fixture below. Earlier smoke artifacts are unavailable. These observations establish no matched performance point. The Sui fixture now has 1.44 million created coins. The large-state transfer trials below provide initial observations. Matched common-finality measurements are still in progress.
 
 ## Populate the Sui fixture
 
@@ -207,7 +207,8 @@ account creation or funding requests. The last restart reopened all four
 stores at ledger version 1482557 and finished at a common version of
 1544040. Peak group memory across the bounded runs was 20,872,810,496 bytes.
 The trace records successful minter batches and committed ledger
-watermarks. It does not enumerate each final account and balance.
+watermarks. Individual balances and addresses still need a separate
+inventory check.
 [Single-batch OOM](evidence/aptos-seed-single-batch-oom.json) ·
 [Initial prefix](evidence/aptos-seed-bounded-prefix.json) ·
 [Full fixture observation](evidence/aptos-seed-1440000.json) ·
@@ -220,3 +221,33 @@ this environment stopped during dynamic loading. The successful final
 resume used a fresh network namespace and set
 `net.ipv4.ip_local_port_range="49152 65535"` in that namespace to keep
 ephemeral ports away from the fixture's configured listeners.
+
+
+### First Aptos payment run on the full fixture
+
+Use the same four-validator resource scope and a fresh private loopback
+namespace. Enter the scope with the OpenSSL runtime described above and
+run the following command:
+
+```sh
+python3 aptos-local.py --seed runs/aptos-state-bounded-1440000 \
+  --out runs/aptos-payment-1000-a2 --offer 1000 --seconds 180 --drain 45
+```
+
+The runner verifies the completed seed trace and ledger floor, reflinks the
+four databases, and waits for a fresh committed tip on every endpoint.
+Emitter uses its own test signing pool and schedules batches of ten
+transactions per signer. An earlier launch omitted the account mode
+parameter and stopped before timing. The cloned stores are removed
+after each run and the validator logs and observation trace are retained.
+
+The Emitter reported 180,020 submissions and the same number of commits,
+with zero expired transactions and zero submission failures. Its measured
+rate was 983.21/s and p99 was 2,400 ms across 3,510 sampled latencies. The
+configured emission duration was 180 seconds. The Emitter's reported
+rate uses its own elapsed interval. After the 45-second observation
+period, all four validator endpoints reported ledger version 1739798.
+That watermark includes other ledger activity. A matching transaction
+cohort and confirmation clock are needed for a cross-chain ranking.
+[Emitter and replica evidence](evidence/aptos-payments-1000-a2.json) ·
+[Drain trace](evidence/aptos-payments-1000-a2-drain.jsonl.xz)
