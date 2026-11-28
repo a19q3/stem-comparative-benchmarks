@@ -1,0 +1,123 @@
+{
+  "target_tps": 3000,
+  "configured_seconds": 180,
+  "seed_account_requests": 1440000,
+  "cgroup_memory_max_bytes": 25769803776,
+  "cgroup_swap_max_bytes": 0,
+  "shared_rocksdb_block_cache_mib_per_validator": 512,
+  "validator_configs_with_override": 4,
+  "result": "oom-kill",
+  "oom_victim_executable": "aptos-node",
+  "complete_driver_totals": false,
+  "emitter_warnings_before_termination": [
+    "called a bit out of sync: 0.620s. Is machine underprovisioned? Is expiration too short, or 5s buffer on top of it?",
+    "called a bit out of sync: 3.547s. Is machine underprovisioned? Is expiration too short, or 5s buffer on top of it?"
+  ],
+  "observed_samples": 142,
+  "observed_sample_seconds": 142.208948936,
+  "resource_trace_uncompressed_sha256": "740a94f36864293ee45ab6f244725f003102f779847c2148c393372f1661ecba",
+  "last_sample": {
+    "kind": "sample",
+    "wall_time_ns": 1795902238337411751,
+    "monotonic_time_ns": 211461060333666,
+    "memory_current_bytes": 25769803776,
+    "memory_peak_bytes": 25769873408,
+    "memory_stat_bytes": {
+      "anon": 25556373504,
+      "file": 24563712,
+      "kernel": 188788736,
+      "slab": 70810080,
+      "active_file": 2179072,
+      "inactive_file": 0
+    },
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 102996,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 5323
+    },
+    "cpu_stat": {
+      "usage_usec": 2291254148,
+      "user_usec": 1706979340,
+      "system_usec": 584274808,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "device_io_stat": {
+      "259:1": {
+        "rbytes": 10486878208,
+        "wbytes": 11931131904,
+        "rios": 517984,
+        "wios": 929611,
+        "dbytes": 0,
+        "dios": 0
+      },
+      "259:0": {
+        "rbytes": 34586624,
+        "wbytes": 3630252032,
+        "rios": 2342,
+        "wios": 242333,
+        "dbytes": 0,
+        "dios": 0
+      }
+    },
+    "validators": [
+      {
+        "pid": 2237592,
+        "start_ticks": 21131435,
+        "user_ticks": 40958,
+        "system_ticks": 13107,
+        "rss_bytes": {
+          "VmRSS": 6143909888,
+          "VmHWM": 6205566976,
+          "RssAnon": 6125776896,
+          "RssFile": 18132992
+        }
+      },
+      {
+        "pid": 2237593,
+        "start_ticks": 21131435,
+        "user_ticks": 42852,
+        "system_ticks": 15737,
+        "rss_bytes": {
+          "VmRSS": 6181572608,
+          "VmHWM": 6226292736,
+          "RssAnon": 6163656704,
+          "RssFile": 17915904
+        }
+      },
+      {
+        "pid": 2237594,
+        "start_ticks": 21131435,
+        "user_ticks": 42913,
+        "system_ticks": 13378,
+        "rss_bytes": {
+          "VmRSS": 6157500416,
+          "VmHWM": 6243819520,
+          "RssAnon": 6139654144,
+          "RssFile": 17846272
+        }
+      },
+      {
+        "pid": 2237595,
+        "start_ticks": 21131435,
+        "user_ticks": 42024,
+        "system_ticks": 13832,
+        "rss_bytes": {
+          "VmRSS": 6183387136,
+          "VmHWM": 6225088512,
+          "RssAnon": 6165491712,
+          "RssFile": 17895424
+        }
+      }
+    ]
+  }
+}

@@ -324,6 +324,16 @@ The memory sample does not attribute anonymous allocations to that cache.
 [Sample trace](evidence/aptos-payments-3000-a1-memory-tail.jsonl.xz) ·
 [Pinned Aptos storage defaults](https://github.com/aptos-labs/aptos-core/blob/d7852a260780ff32200e7557895a43fe9f9e5918/config/src/config/storage_config.rs#L218)
 
+Repeat the 3,000/s attempt with `--shared-block-cache-mib 512` to change
+only the shared RocksDB block-cache capacity on each of four fresh
+clones. This run also ended at the 24 GiB ceiling. The Emitter began
+submitting and emitted two scheduling warnings before the kernel killed
+an Aptos validator. The last sample contained 25,556,373,504 anonymous
+bytes and 24,563,712 file-backed bytes. This setting alone did not clear
+the memory limit. The run has no complete throughput or latency totals.
+[Memory outcome](evidence/aptos-payments-3000-cache512-a1-oom.json) ·
+[Resource trace](evidence/aptos-payments-3000-cache512-a1-resources.jsonl.xz)
+
 
 ### Sui 4,000/s setup controls
 

@@ -188,6 +188,8 @@ def main():
     parser.add_argument("--seconds", type=int, default=20)
     parser.add_argument("--seed", type=Path, help="clone a completed Aptos fixture for a payment run")
     parser.add_argument("--drain", type=int, default=45)
+    parser.add_argument("--shared-block-cache-mib", type=int,
+                        help="override the AptosDB shared RocksDB cache in each cloned validator")
 
     parser.add_argument("--seed-batch", type=int, default=60_000,
                         help="max accounts per minter invocation")
@@ -206,6 +208,8 @@ def main():
         parser.error("--resume requires a seed plan")
     if args.seed and args.offer is None:
         parser.error("--seed requires a payment run")
+    if args.shared_block_cache_mib is not None and (args.seed is None or args.shared_block_cache_mib < 1):
+        parser.error("--shared-block-cache-mib requires a payment fixture and a positive size")
     output = args.out.resolve()
     if not args.resume:
         output.mkdir(mode=0o700, parents=True)
@@ -232,7 +236,15 @@ def main():
             swarm = scratch / "swarm"
             subprocess.run(["cp", "-a", "--reflink=always", original, swarm], check=True)
             for config in swarm.glob("*/node.yaml"):
-                config.write_text(config.read_text().replace(str(original), str(swarm)))
+                config_text = config.read_text().replace(str(original), str(swarm))
+                if args.shared_block_cache_mib is not None:
+                    storage = re.search(r"^storage:\n(?:^[ \t][^\n]*\n)*", config_text, re.M)
+                    if not storage or re.search(r"^  rocksdb_configs:", storage[0], re.M):
+                        raise ValueError("expected a seeded storage section using default RocksDB configuration")
+                    size = args.shared_block_cache_mib * 1024**2
+                    settings = f"  rocksdb_configs:\n    shared_block_cache_size: {size}\n"
+                    config_text = config_text[:storage.end()] + settings + config_text[storage.end():]
+                config.write_text(config_text)
         targets, before = scope.enter_context(
             running_swarm(node, forge, swarm, group, reopen=args.resume or args.seed is not None,
                           logs=output if args.seed else None)
@@ -310,6 +322,7 @@ def main():
             "seed_batch": args.seed_batch if args.seed_count else None, "resumed_offset": offset,
             "node_restarts": restart_count, "emitter_seconds": args.seconds if args.offer else None,
             "seeded_accounts_before_driver": seed_accounts,
+            "shared_rocksdb_block_cache_mib": args.shared_block_cache_mib,
             "transactions_per_account_batch": 10 if args.seed else None,
             "drain_seconds": args.drain if args.offer else None,
             "workload_statistics": stats,
