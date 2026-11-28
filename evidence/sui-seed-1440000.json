@@ -1,0 +1,14 @@
+{
+  "sui": "sui-node 1.84.2-fdbc1e0e2ed8",
+  "seeded_objects": 1440000,
+  "split_transactions": 2820,
+  "highest_inventory_checkpoint": 1590,
+  "validator_executed_checkpoints": [
+    1591,
+    1591,
+    1591,
+    1591
+  ],
+  "sponsor_count": 4,
+  "maximum_split_outputs": 511
+}

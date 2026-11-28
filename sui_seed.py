@@ -60,15 +60,26 @@ def cluster(node, directory):
         yield configs
 
 
-def last_checkpoint(config):
+def validator_metrics(config):
     match = re.search(r'^metrics-address: "(?:127\.0\.0\.1|0\.0\.0\.0):(\d+)"', config.read_text(), re.M)
     with urlopen(f"http://127.0.0.1:{match[1]}/metrics", timeout=2) as response:
         metrics = response.read().decode()
+    result = {}
     for line in metrics.splitlines():
-        name, _, last = line.partition(" ")
-        if name == "last_executed_checkpoint":
-            return int(float(last))
-    return None
+        if not line or line.startswith("#"):
+            continue
+        name, _, value = line.partition(" ")
+        if name in {
+            "last_executed_checkpoint", "last_certified_checkpoint",
+            "highest_synced_checkpoint", "checkpoint_transaction_count_sum",
+            "checkpoint_transaction_count_count",
+        }:
+            result[name] = int(float(value))
+    return result
+
+
+def last_checkpoint(config):
+    return validator_metrics(config).get("last_executed_checkpoint")
 
 
 def main():

@@ -27,7 +27,7 @@ The current research manifest pins the Stem Native V1 source and official upstre
 - Sui uses `sui-node` and official `stress` from the same commit. Use transfer and shared-counter scenarios for startup checks. The one-shot genesis allocation hit the transaction's new-ID bound. Use regular finalized split and transfer transactions to fund a larger fixture and verify the resulting object inventory before driving load. [Release](https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.84.2) · [Benchmark crate](https://github.com/MystenLabs/sui/tree/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark)
 - Aptos uses its released node binary, Forge and Transaction Emitter built from the same locked source revision. Forge local mode supports the four-validator count and physical CPU affinity. Track the actual validator processes and pinned binary separately from the parent Forge process. [Release](https://github.com/aptos-labs/aptos-core/releases/tag/aptos-node-v1.50.1) · [Forge CLI](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/testsuite/forge-cli) · [Emitter](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/crates/transaction-emitter)
 
-Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node came up and served local REST. The original trial files are currently unavailable. These observations establish no matched performance point. A million-object dataset, full Aptos four-node trial and matched sustained throughput remain to be measured.
+Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node came up and served local REST. The original trial files are currently unavailable. These observations establish no matched performance point. The Sui fixture now has 1.44 million created coins. The Aptos four-node transfer trial and matched sustained throughput remain to be measured.
 
 ## Populate the Sui fixture
 
@@ -43,7 +43,7 @@ systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
   -p MemoryMax=24G -p MemorySwapMax=0 \
   unshare --user --map-root-user --net -- sh -eu -c '
     ip link set lo up
-    exec python3 sui-seed.py --out runs/sui-state-1440000 --objects 1440000
+    exec python3 sui_seed.py --out runs/sui-state-1440000 --objects 1440000
   '
 ```
 
@@ -60,3 +60,39 @@ transactions. All four validators executed checkpoint 8. The auxiliary
 read fullnode shares the validator CPU and memory budget. This verifies
 the funding path and inventory accounting. The pilot yields no sustainable
 throughput estimate. [Pilot outcome](evidence/sui-seed-pilot.json)
+
+
+The same runner created 1,440,000 distinct coins in 2,820 checkpointed
+transactions. All four validators passed the last inventory checkpoint at
+height 1590 and reported executed checkpoint 1591. Keep this database
+fixture immutable and reflink its stores for each payment run.
+[Full-size seed result](evidence/sui-seed-1440000.json)
+
+
+## First Sui payment run
+
+Keep the seed stores stopped while reflinking them. The official stress
+client is the executable referenced by the pinned URL and digest in
+`sources.json`. Its setup submits separate funding and object creation
+transactions before the driver's measurement window.
+
+```sh
+systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
+  -p MemoryMax=24G -p MemorySwapMax=0 \
+  unshare --user --map-root-user --net -- sh -eu -c '
+    ip link set lo up
+    exec python3 sui-payments.py --seed runs/sui-state-1440000 \
+      --out runs/sui-payment-1000-a1 --offer 1000 --seconds 180 --drain 45
+  '
+```
+
+At a 1,000/s target over 180 seconds the driver reported 178,187 successful
+transactions and the same number of commands, with no reported transaction
+errors. Driver throughput was 989.92/s and reported p99 was 263 ms.
+All four validator execution watermarks reached checkpoint 2748 after
+draining. The latency and success count describe stress replies. The
+watermarks do not attribute individual workload transactions to a common
+fixed-wall-clock window. Common finality throughput and tail latency still
+require that attribution, with repeated paired Stem and Aptos runs.
+[Driver report](evidence/sui-payments-1000-a1.json) ·
+[Validator trace](evidence/sui-payments-1000-a1-visibility.jsonl.xz)
