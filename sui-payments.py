@@ -22,9 +22,10 @@ def main():
     parser.add_argument("--seconds", type=int, default=180)
     parser.add_argument("--drain", type=int, default=45)
     parser.add_argument("--transfer-accounts", type=int, default=5)
+    parser.add_argument("--in-flight-ratio", type=int, default=5)
     args = parser.parse_args()
-    if min(args.offer, args.seconds, args.drain) < 1:
-        parser.error("offer, duration and drain must be positive")
+    if min(args.offer, args.seconds, args.drain, args.in_flight_ratio) < 1:
+        parser.error("offer, duration, drain and in-flight ratio must be positive")
     if args.transfer_accounts < 2:
         parser.error("transfers require at least two accounts")
 
@@ -54,6 +55,7 @@ def main():
             "--benchmark-stats-path", driver_stats,
             "bench", "--shared-counter", "0", "--transfer-object", "1", "--target-qps", str(args.offer),
             "--num-transfer-accounts", str(args.transfer_accounts),
+            "--in-flight-ratio", str(args.in_flight_ratio),
         ]
 
         with cluster(node, fixture, logs=output) as configs:
@@ -103,7 +105,7 @@ def main():
         "workload": "sui-stress transfer-object",
         "seeded_objects": metadata["seeded_objects"], "target_qps": args.offer,
         "configured_driver_seconds": args.seconds, "configured_drain_seconds": args.drain,
-        "transfer_accounts": args.transfer_accounts,
+        "transfer_accounts": args.transfer_accounts, "in_flight_ratio": args.in_flight_ratio,
         "validator_metrics_before_driver": initial, "validator_metrics_after_drain": final,
         "driver_statistics": stats,
     }

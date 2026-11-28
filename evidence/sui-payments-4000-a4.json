@@ -1,0 +1,19 @@
+{
+  "target_qps": 4000,
+  "seeded_objects": 1440000,
+  "driver_seconds": 180.022453378,
+  "successful_txns": 351966,
+  "successful_commands": 351966,
+  "driver_success_per_second": 1955.1227827173514,
+  "driver_p99_ms": 5399,
+  "transaction_errors": 0,
+  "transfer_accounts": 2,
+  "in_flight_ratio": 2,
+  "validator_executed_checkpoints_after_drain": [
+    2656,
+    2656,
+    2656,
+    2656
+  ],
+  "observation_sha256": "9e6828425940e63e5c2e060b57eb112e73658052cb7622bc4b86519188a204db"
+}

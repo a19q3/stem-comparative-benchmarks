@@ -282,3 +282,14 @@ on one object did not guarantee that the driver would pick it.
 [Consolidation](evidence/sui-payments-4000-a3-gas-setup.json) ·
 [Follow-up trace](evidence/sui-payments-4000-a3-setup-failure.log) ·
 [Pinned driver selection](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/benchmark_setup.rs#L186)
+
+A repeat used the unchanged seed fixture with
+`--transfer-accounts 2 --in-flight-ratio 2`. The test bank initialized
+and the 180-second driver reported 351,966 successful transactions,
+1,955.12 replies/s and a 5,399 ms p99. The four validators reached
+executed checkpoint 2656 after drain. The 4,000/s value is the driver
+target. The smaller limit on in-flight payloads affects delivery, so
+this point leaves the sustainable limit unqualified.
+[Driver statistics](evidence/sui-payments-4000-a4.json) ·
+[Full observation](evidence/sui-payments-4000-a4-observation.json.xz) ·
+[Visibility trace](evidence/sui-payments-4000-a4-visibility.jsonl.xz)
