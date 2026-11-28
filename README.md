@@ -17,6 +17,10 @@ taskset -c 8-9,24-25 python3 observe-trial.py NAMED_BENCHMARK_UNIT \
   --node /path/to/pinned-node-executable --output /path/to/resource-trace.jsonl
 ```
 
+For the Sui arm, pass `--auxiliary-config fullnode.yaml` to record the
+read fullnode separately from the four validators. Its CPU, memory and
+I/O are still included in the service's cgroup totals.
+
 ## Workload order
 
 | Workload | Required equivalence |
