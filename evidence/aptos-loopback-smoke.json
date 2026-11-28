@@ -1,0 +1,87 @@
+{
+  "aptos_commit": "d7852a260780ff32200e7557895a43fe9f9e5918",
+  "topology": {
+    "validators": 4,
+    "validator_cpu_mask": "2-7,10-15,18-23,26-31",
+    "memory_budget_gib": 24,
+    "state": "small private fixture"
+  },
+  "peer_setup": "Forge genesis committee with static loopback Noise addresses",
+  "controls": {
+    "default_forge_discovery": "no peer connectivity in the isolated namespace",
+    "forge_transfer_coins": "fixed 10,000 octa payer rejected by the fee validation",
+    "non_conflicting_transfer_small_pool": "official emitter sampler panicked at 64 accounts"
+  },
+  "official_emitter": {
+    "workload": "coin-transfer",
+    "account_count_setting": 256,
+    "offered_rate_setting": 100,
+    "configured_seconds": 20,
+    "submitted": 790,
+    "committed": 790,
+    "ledger_observations": {
+      "before": [
+        {
+          "chain_id": 4,
+          "ledger_version": "7",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "7",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "7",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "7",
+          "node_role": "validator"
+        }
+      ],
+      "after": [
+        {
+          "chain_id": 4,
+          "ledger_version": "1731",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "1731",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "1731",
+          "node_role": "validator"
+        },
+        {
+          "chain_id": 4,
+          "ledger_version": "1731",
+          "node_role": "validator"
+        }
+      ]
+    }
+  },
+  "seed_pilot": {
+    "validators": 4,
+    "ledger_versions_before": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "ledger_versions_after": [
+      4388,
+      4388,
+      4388,
+      4388
+    ],
+    "seed_requested": 4096,
+    "offered_rate": null,
+    "emitter_seconds": null
+  }
+}
