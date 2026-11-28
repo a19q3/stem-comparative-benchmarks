@@ -1,0 +1,14 @@
+{
+  "offered_rate": 4000,
+  "arm": "aptos",
+  "duration_configured": 180,
+  "memory_max_bytes": 25769803776,
+  "memory_swap_max_bytes": 0,
+  "seed_account_requests": 1440000,
+  "result": "oom-kill",
+  "complete_driver_totals": false,
+  "oom_scope": "study cgroup",
+  "oom_victim_executable": "aptos-node",
+  "trial": "a2",
+  "configuration": "repeat of a1 with a fresh database clone"
+}

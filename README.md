@@ -263,11 +263,14 @@ expiry or submission failure, and 1,967.12 commits/s on the Emitter clock.
 The p99 was 1,800 ms across 7,120 samples. At the end of drain, all four
 validators reported ledger version 1925788. The 4,000/s attempt ended
 with a cgroup OOM kill before the Emitter published complete results
-under the same 24 GiB cap. Treat this as a resource-budget failure for
-this particular release configuration and workload.
+under the same 24 GiB cap. A second run with the same settings and a
+fresh database clone also reached the cap and ended before complete
+driver results. These runs establish the resource-budget failure for
+this release configuration and workload.
 [2,000/s Emitter report](evidence/aptos-payments-2000-a1.json) ·
 [2,000/s drain trace](evidence/aptos-payments-2000-a1-drain.jsonl.xz) ·
-[4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json)
+[First 4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json) ·
+[4,000/s repeat](evidence/aptos-payments-4000-a2-oom.json)
 
 ### Sui 4,000/s setup controls
 
