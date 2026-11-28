@@ -101,6 +101,16 @@ observed 717,616 within the 180-second window, or 3,986.76/s, and all 720,000
 by drain. Offline replay reproduced both counts through height 1826.
 [Measurement and report digest](evidence/stem-payments-4000-a1.json)
 
+The 6,000/s trial used the same paid Cell inventory and block budget.
+All 1,080,000 expected writes were admitted and eventually seen by every
+validator. The offer window contained 1,029,671 common confirmations,
+or 5,720.39/s. The remaining 50,329 confirmations arrived after the
+window. The all-confirmed latency population gave a 33.358-second p99.
+Offline replay reached certified height 1677 and reproduced the counts.
+This point measures overload with a growing confirmation backlog.
+[Measurement and report digest](evidence/stem-payments-6000-a1.json)
+
+
 ## First Sui payment run
 
 Keep the seed stores stopped while reflinking them. The official stress
