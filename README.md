@@ -359,3 +359,17 @@ this point leaves the sustainable limit unqualified.
 [Driver statistics](evidence/sui-payments-4000-a4.json) ·
 [Full observation](evidence/sui-payments-4000-a4-observation.json.xz) ·
 [Visibility trace](evidence/sui-payments-4000-a4-visibility.jsonl.xz)
+
+A private genesis can fund every gas object of the official driver's
+primary sponsor. Pass `--primary-gas-sui 150000000` when reproducing the
+4,096-object pilot, then run the official driver with `--offer 8000
+--seconds 20 --drain 15 --transfer-accounts 2 --in-flight-ratio 5`.
+This reached the workload window and reported 84,275 successful
+transactions and commands, 4,213.42 replies/s and an 8,663 ms p99, with
+zero driver errors. All four validators reached executed checkpoint
+436 after drain. The 20-second driver rate on this small fixture is a
+setup check. The observer tracks validator checkpoints without matching
+individual driver transaction digests to each checkpoint.
+[Pilot result](evidence/sui-payments-8000-funded-pilot.json) ·
+[Driver observation](evidence/sui-payments-8000-funded-pilot-observation.json.xz) ·
+[Visibility trace](evidence/sui-payments-8000-funded-pilot-visibility.jsonl.xz)

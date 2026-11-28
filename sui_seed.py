@@ -4,11 +4,14 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 from urllib.request import urlopen
 
@@ -83,21 +86,55 @@ def last_checkpoint(config):
     return validator_metrics(config).get("last_executed_checkpoint")
 
 
+def benchmark_genesis(sui, directory, primary_gas_mist):
+    if primary_gas_mist is None:
+        run(sui, "genesis", "--working-dir", directory, "--benchmark-ips", *IPS)
+        return
+
+    with TemporaryDirectory(prefix="sui-genesis-", dir=directory.parent) as scratch:
+        work = Path(scratch)
+        config = work / "genesis.yaml"
+        run(sui, "genesis", "--working-dir", work, "--benchmark-ips", *IPS, "--write-config", config)
+        separator = "\naccounts:\n"
+        prefix, accounts = config.read_text().split(separator, 1)
+        entries = list(re.finditer(r'^  - address: "(0x[0-9a-f]{64})"\n', accounts, re.M))
+        if len(entries) != len(IPS):
+            raise ValueError("unexpected Sui benchmark account configuration")
+        position, primary = min(enumerate(entries), key=lambda pair: pair[1][1])
+        end = entries[position + 1].start() if position + 1 < len(entries) else len(accounts)
+        raw = accounts[primary.end():end]
+        amounts = re.fullmatch(r"    gas_amounts:\n((?:      - [0-9]+\n)+)", raw)
+        if not amounts:
+            raise ValueError("unexpected gas allocation for the primary benchmark sponsor")
+        funded = re.sub(r"(?m)^(      - )[0-9]+$", rf"\g<1>{primary_gas_mist}", raw)
+        config.write_text(prefix + separator + accounts[:primary.end()] + funded + accounts[end:])
+        run(sui, "genesis", "--working-dir", directory, "--from-config", config)
+        for name in ("benchmark.keystore", "benchmark.aliases"):
+            shutil.copy2(work / name, directory / name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--sui-bin", type=Path, default=Path("artifacts/sui-bin"))
     parser.add_argument("--objects", type=int, default=2048, help="additional live coin objects")
     parser.add_argument("--batch-size", type=int, default=511)
+    parser.add_argument("--primary-gas-sui", type=int, help="fund every genesis gas object of the primary sponsor")
     args = parser.parse_args()
     if args.objects < 4 or not 1 <= args.batch_size <= 511:
         parser.error("use at least four objects and a batch size between 1 and 511")
+
+    primary_gas_mist = None if args.primary_gas_sui is None else args.primary_gas_sui * 1_000_000_000
+    if primary_gas_mist is not None and not 0 < primary_gas_mist < 2**64:
+        parser.error("--primary-gas-sui must represent a positive u64 in MIST")
 
     directory = args.out.resolve()
     directory.mkdir(mode=0o700, parents=True)
     sui = args.sui_bin.resolve() / "sui"
     node = sui.with_name("sui-node")
-    run(sui, "genesis", "--working-dir", directory, "--benchmark-ips", *IPS)
+    benchmark_genesis(sui, directory, primary_gas_mist)
+    with (directory / "genesis.blob").open("rb") as genesis:
+        genesis_digest = hashlib.file_digest(genesis, "sha256").hexdigest()
     keystore = directory / "benchmark.keystore"
     key_config = dict(os.environ, SUI_CONFIG_DIR=str(directory))
     keys = json.loads(run(sui, "keytool", "--keystore-path", keystore, "--json", "list", env=key_config))
@@ -199,6 +236,7 @@ def main():
         report = {
             "sui": run(node, "--version").strip(),
             "seeded_objects": len(inventory), "split_transactions": transactions,
+            "primary_gas_mist": primary_gas_mist, "genesis_sha256": genesis_digest,
             "highest_inventory_checkpoint": checkpoint, "validator_executed_checkpoints": heights,
             "sponsor_count": len(owners), "maximum_split_outputs": args.batch_size,
         }

@@ -1,0 +1,35 @@
+{
+  "seed": {
+    "sui": "sui-node 1.84.2-fdbc1e0e2ed8",
+    "seeded_objects": 4096,
+    "split_transactions": 12,
+    "primary_gas_mist": 150000000000000000,
+    "genesis_sha256": "f8d22e4f58e8ae4e965d2b6f5da7000f6f9910fbbd9a82f9b707801460b154cc",
+    "highest_inventory_checkpoint": 9,
+    "validator_executed_checkpoints": [
+      9,
+      9,
+      9,
+      9
+    ],
+    "sponsor_count": 4,
+    "maximum_split_outputs": 511
+  },
+  "target_qps": 8000,
+  "configured_seconds": 20,
+  "transfer_accounts": 2,
+  "in_flight_ratio": 5,
+  "driver_successes": 84275,
+  "driver_success_commands": 84275,
+  "driver_errors": 0,
+  "reported_driver_throughput_per_second": 4213.42,
+  "driver_p99_ms": 8663,
+  "executed_checkpoint_by_validator_after_drain": [
+    436,
+    436,
+    436,
+    436
+  ],
+  "observation_uncompressed_sha256": "eaeeff4832bbab175a8b8f9ef89e7523b329b417f299267c32258b903ab94adc",
+  "visibility_uncompressed_sha256": "5992881d5bffb5eff57a08ec4251967d842a38b8cc5b43ac95be8aea335852ac"
+}

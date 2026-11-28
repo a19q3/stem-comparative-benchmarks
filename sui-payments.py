@@ -104,6 +104,8 @@ def main():
     summary = {
         "workload": "sui-stress transfer-object",
         "seeded_objects": metadata["seeded_objects"], "target_qps": args.offer,
+        "fixture_primary_gas_mist": metadata.get("primary_gas_mist"),
+        "fixture_genesis_sha256": metadata.get("genesis_sha256"),
         "configured_driver_seconds": args.seconds, "configured_drain_seconds": args.drain,
         "transfer_accounts": args.transfer_accounts, "in_flight_ratio": args.in_flight_ratio,
         "validator_metrics_before_driver": initial, "validator_metrics_after_drain": final,
