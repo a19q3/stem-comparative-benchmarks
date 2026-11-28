@@ -1,0 +1,39 @@
+{
+  "recorded_utc": "2026-11-28T20:26:03+00:00",
+  "kernel": "Linux 7.3.5-2-cachyos",
+  "cpu": {
+    "Architecture": "x86_64",
+    "Model name": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "CPU(s)": "32",
+    "Thread(s) per core": "2",
+    "Core(s) per socket": "16",
+    "Socket(s)": "1"
+  },
+  "l3_cache_by_logical_cpu_list": {
+    "0-7,16-23": "98304K",
+    "8-15,24-31": "32768K"
+  },
+  "memory": "64911000 kB",
+  "storage": {
+    "filesystem": "btrfs",
+    "data_profile": "single",
+    "devices": [
+      {
+        "model": "ZHITAI Ti600 1TB",
+        "transport": "nvme"
+      },
+      {
+        "model": "Samsung SSD 980 1TB",
+        "transport": "nvme"
+      }
+    ]
+  },
+  "benchmark": {
+    "validator_logical_cpus": "2-7,10-15,18-23,26-31",
+    "driver_logical_cpus": "0-1,16-17",
+    "observer_logical_cpus": "8-9,24-25",
+    "memory_max_bytes": 25769803776,
+    "swap_max_bytes": 0,
+    "topology": "four independent validators using isolated loopback"
+  }
+}

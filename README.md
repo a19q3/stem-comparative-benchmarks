@@ -4,7 +4,7 @@
 
 Each arm runs four independent validator processes on the same Ryzen 9 7950X3D with equal voting power. Start from 1.44 million live application objects and state the exact shape, ownership and byte footprint for each chain. Use fresh copies of the same per-chain funded fixture across repeats. Commit data and keep the normal durable-write configuration. Record the genesis digest, all binary digests, runtime settings, and initial and final disk usage for each run.
 
-Give the validators logical CPUs `2-7,10-15,18-23,26-31` and the transaction driver `0-1,16-17`. Reserve `8-9,24-25` for collection. Keep the same CPU placement pattern across both CCDs. Enforce a total 24 GiB memory budget without swap. Place any required full node, faucet or execution proxy inside the arm's budget. Stop seeding and funding work before the measurement window. Match the NVMe, filesystem and peer topology.
+Give the validators logical CPUs `2-7,10-15,18-23,26-31` and the transaction driver `0-1,16-17`. Reserve `8-9,24-25` for collection. Keep the same CPU placement pattern across both CCDs. Enforce a total 24 GiB memory budget without swap. Place any required full node, faucet or execution proxy inside the arm's budget. Stop seeding and funding work before the measurement window. Use the same filesystem and peer topology. This host uses a Btrfs volume spanning two NVMe SSDs. The placement of individual data extents can differ between copied fixture databases, so compare elapsed time on the shared volume and keep physical disk attribution separate. [Recorded host and resource budget](evidence/host-budget.json)
 
 ## Workload order
 
@@ -147,7 +147,11 @@ file. It recycles the four validator processes between batches when
 group memory reaches 16 GiB. Reopened stores must retain the previous
 ledger version and all four tips must satisfy the emitter's freshness
 requirement. To continue a stopped fixture, use the same directory and
-account plan with `--resume`.
+account plan with `--resume` in a fresh private network namespace. The
+long seed run completed 23 batches before the restarted safety-rules TCP
+listener failed with `EADDRINUSE`. The recorded cursor at that point was
+1.38 million requested accounts and ledger version 1482553 on all four
+validators. Resuming uses the remaining batch with its original seed.
 
 A run under systemd's default 1,024 soft descriptor limit hit a validator
 panic as the fixture grew. Set `LimitNOFILE=1048576` for the scoped study
