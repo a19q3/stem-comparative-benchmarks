@@ -6,6 +6,17 @@ Each arm runs four independent validator processes on the same Ryzen 9 7950X3D w
 
 Give the validators logical CPUs `2-7,10-15,18-23,26-31` and the transaction driver `0-1,16-17`. Reserve `8-9,24-25` for collection. Keep the same CPU placement pattern across both CCDs. Enforce a total 24 GiB memory budget without swap. Place any required full node, faucet or execution proxy inside the arm's budget. Stop seeding and funding work before the measurement window. Use the same filesystem and peer topology. This host uses a Btrfs volume spanning two NVMe SSDs. The placement of individual data extents can differ between copied fixture databases, so compare elapsed time on the shared volume and keep physical disk attribution separate. [Recorded host and resource budget](evidence/host-budget.json)
 
+Use the reserved CPUs for the resource observer and enable systemd
+`IOAccounting=yes` when collecting device counters. The observer ties
+validator process counters to the pinned executable. Device counters
+are byte counts reported for the whole cgroup. Compare exact captured
+intervals and keep them distinct from driver-derived throughput.
+
+```sh
+taskset -c 8-9,24-25 python3 observe-trial.py NAMED_BENCHMARK_UNIT \
+  --node /path/to/pinned-node-executable --output /path/to/resource-trace.jsonl
+```
+
 ## Workload order
 
 | Workload | Required equivalence |
@@ -111,6 +122,24 @@ The three minute buckets confirmed 353,736, 354,352 and 321,583
 payments. The acknowledged-minus-common count rose from 5,789 to 11,842
 to 50,021 at the corresponding boundaries.
 [Measurement and report digest](evidence/stem-payments-6000-a1.json)
+
+At 8,000/s, the driver attempted 1,440,000 writes. It received 1,174,766
+admissions and 265,234 explicit mempool-capacity rejections. All admitted
+payments eventually became visible on all four validators. They shared
+1,087,565 confirmations during the 180-second offer window, or
+6,042.03/s, and independent replay authenticated both counts through
+height 1621. The successive minute buckets were 407,629, 387,072 and
+292,864 confirmations. The p99 among all commonly observed payments
+was 168.039 s. These are overload results from one run.
+
+The resource observer captured 136.9 seconds with all four validators
+present from the middle of this trial through drain. Their average CPU
+use over that interval was 4.13 cores. Their observed process high-water
+RSS values were 2.40–2.47 GB and the group memory peak was 15.39 GB.
+Device I/O accounting was disabled for this run.
+[Offline replay and measurement](evidence/stem-payments-8000-a1.json) ·
+[Resource trace](evidence/stem-payments-8000-a1-resource-trace.jsonl.xz)
+
 
 
 ## First Sui payment run

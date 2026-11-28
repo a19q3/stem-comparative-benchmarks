@@ -1,0 +1,142 @@
+{
+  "verified_run": {
+    "prepared_trial": {
+      "storage_settings": {
+        "RATE": 8000,
+        "SECONDS": 180,
+        "DRAIN": 45,
+        "SENDERS": 256,
+        "CADENCE": 100,
+        "VM_WORKERS": 2,
+        "PAYMENT_DATA_BYTES": 0,
+        "COMPLETE_VOLUME": 1,
+        "REPLICAS": 4,
+        "PREFUND_PAYMENTS": 1,
+        "REUSE_SUBMISSIONS": 1,
+        "PAUSE_ON_FULL": 0,
+        "SHARD_SENDERS": 0,
+        "READY_SENDERS": 1,
+        "BLOCK_TRANSACTIONS": 2048,
+        "BLOCK_CYCLES": 4000000000,
+        "FUNDED_CELLS": 1440000
+      },
+      "harness_sha256": "e98779ec0b9db70a86392e6e68a348b0450f9040d6a9cf59cbf7d74e94c498a6",
+      "lock_sha256": "db3499bb589af6e46c2e62fb5d53644b5d023cb003049eb6f52be12dc968ea8e",
+      "topology_sha256": "3a236c3568eab1ad45906c7a6652eb6bbd4c7aa364f446a25008a833223cc944",
+      "genesis_sha256": "b22086da6308a3bbcd6439dbf3bdc8c109fed65fc61ab41c066f371921c96ee3"
+    },
+    "binary_sha256": {
+      "native": "5e6f108362328de17fa3e52a4927c18fd6fcba6441f383aca58a0ae529febc0e",
+      "harness": "e98779ec0b9db70a86392e6e68a348b0450f9040d6a9cf59cbf7d74e94c498a6"
+    },
+    "report_sha256": "959f3a3c020ba200b1966ce0b1d40038571465233e7512d617a2cd3234929f92",
+    "independent_replay": "pass",
+    "validator_cpu_mask": "2-7,10-15,18-23,26-31",
+    "driver_cpu_mask": "0-1,16-17",
+    "retention": [
+      64,
+      64,
+      64,
+      null
+    ]
+  },
+  "measurement": {
+    "admission_tps": 6525.7555555555555,
+    "admitted": 1174766,
+    "admitted_during_offer": 1174636,
+    "attempted": 1440000,
+    "client_drops": 0,
+    "finalized_tps_with_drain": 5799.399635172254,
+    "latency_us": {
+      "p50": 1182339,
+      "p95": 96659302,
+      "p99": 168038649
+    },
+    "offer_tps": 8000.0,
+    "offered": 1440000,
+    "offered_during_window": 1440000,
+    "planned": 1440000,
+    "reused_connections": 1274615,
+    "submission_us": {
+      "connect": {
+        "p50": 1,
+        "p95": 18,
+        "p99": 27
+      },
+      "dispatch": {
+        "p50": 52,
+        "p95": 74914,
+        "p99": 361988
+      },
+      "queue": {
+        "p50": 6,
+        "p95": 41149,
+        "p99": 98586
+      },
+      "response": {
+        "p50": 15484,
+        "p95": 77763,
+        "p99": 151460
+      },
+      "write": {
+        "p50": 5,
+        "p95": 9,
+        "p99": 12
+      }
+    },
+    "transport_write_failures": 0,
+    "visibility_tps": 6042.027777777777,
+    "visible": 1174766,
+    "visible_during_offer": 1087565,
+    "visible_without_ack": 0
+  },
+  "replay": "Verified 1440000 writes, 1174766 acknowledgements, 1174766 finalized payments, 1087565 in the offer window (6042.03 TPS), at certified height 1621",
+  "fixture": "1,440,000 prefunded Live Cells",
+  "validator_voting_power": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "minute_checkpoints": [
+    {
+      "seconds": 60,
+      "window_common_confirmations": 407629,
+      "common_confirmed_total": 407629,
+      "acknowledged_total": 479372,
+      "acknowledged_minus_common": 71743
+    },
+    {
+      "seconds": 120,
+      "window_common_confirmations": 387072,
+      "common_confirmed_total": 794701,
+      "acknowledged_total": 880294,
+      "acknowledged_minus_common": 85593
+    },
+    {
+      "seconds": 180,
+      "window_common_confirmations": 292864,
+      "common_confirmed_total": 1087565,
+      "acknowledged_total": 1174636,
+      "acknowledged_minus_common": 87071
+    }
+  ],
+  "unacknowledged_by_reason": {
+    "mempool capacity exceeded": 265234
+  },
+  "resource_observation": {
+    "started_mid_run": true,
+    "seconds_with_four_validators": 136.8819939,
+    "complete_replica_samples": 137,
+    "validator_cpu_core_seconds": 565.72,
+    "validator_average_cpu_cores": 4.132902976364374,
+    "per_validator_peak_rss_bytes": [
+      2464378880,
+      2463735808,
+      2472620032,
+      2401890304
+    ],
+    "cgroup_peak_bytes": 15385403392,
+    "device_io_accounting": null
+  }
+}
