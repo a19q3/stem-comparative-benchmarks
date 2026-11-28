@@ -107,7 +107,9 @@ validator. The offer window contained 1,029,671 common confirmations,
 or 5,720.39/s. The remaining 50,329 confirmations arrived after the
 window. The all-confirmed latency population gave a 33.358-second p99.
 Offline replay reached certified height 1677 and reproduced the counts.
-This point measures overload with a growing confirmation backlog.
+The three minute buckets confirmed 353,736, 354,352 and 321,583
+payments. The acknowledged-minus-common count rose from 5,789 to 11,842
+to 50,021 at the corresponding boundaries.
 [Measurement and report digest](evidence/stem-payments-6000-a1.json)
 
 

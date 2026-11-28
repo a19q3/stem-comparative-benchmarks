@@ -91,5 +91,34 @@
     "visible_without_ack": 0
   },
   "replay": "Verified 1080000 writes, 1080000 acknowledgements, 1080000 finalized payments, 1029671 in the offer window (5720.39 TPS), at certified height 1677",
-  "fixture": "1,440,000 prefunded Live Cells"
+  "fixture": "1,440,000 prefunded Live Cells",
+  "minute_checkpoints": [
+    {
+      "seconds": 60,
+      "window_common_confirmations": 353736,
+      "common_confirmed_total": 353736,
+      "acknowledged_total": 359525,
+      "acknowledged_minus_common": 5789
+    },
+    {
+      "seconds": 120,
+      "window_common_confirmations": 354352,
+      "common_confirmed_total": 708088,
+      "acknowledged_total": 719930,
+      "acknowledged_minus_common": 11842
+    },
+    {
+      "seconds": 180,
+      "window_common_confirmations": 321583,
+      "common_confirmed_total": 1029671,
+      "acknowledged_total": 1079692,
+      "acknowledged_minus_common": 50021
+    }
+  ],
+  "validator_voting_power": [
+    1,
+    1,
+    1,
+    1
+  ]
 }
