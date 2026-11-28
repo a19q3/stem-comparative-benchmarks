@@ -194,10 +194,21 @@ service. A retried incomplete batch uses the same deterministic seed and
 may add funding to addresses already created in that batch. Record the
 replayed work separately from the requested account total.
 
-After raising the descriptor limit and requiring fresh tips, the four
-nodes completed the subsequent batches and reopened successfully between
-batches. The checked-in prefix records the first 480,000 planned accounts,
-with a common ledger version of 558554 on its last row. The full 1.44
-million account inventory requires separate validation.
+The completed preparation trace includes 24 accepted batches of 60,000
+account creation or funding requests. The last restart reopened all four
+stores at ledger version 1482557 and finished at a common version of
+1544040. Peak group memory across the bounded runs was 20,872,810,496 bytes.
+The trace records successful minter batches and committed ledger
+watermarks. It does not enumerate each final account and balance.
 [Single-batch OOM](evidence/aptos-seed-single-batch-oom.json) ·
-[Verified batch prefix](evidence/aptos-seed-bounded-prefix.json)
+[Initial prefix](evidence/aptos-seed-bounded-prefix.json) ·
+[Full fixture observation](evidence/aptos-seed-1440000.json) ·
+[Raw batch trace](evidence/aptos-seed-1440000.jsonl)
+
+On hosts without the release's OpenSSL 3 compatibility libraries in the
+default path, explicitly pass the runtime directory to each new scope with
+`--setenv=LD_LIBRARY_PATH=/path/to/compatibility/lib`. A retry that omitted
+this environment stopped during dynamic loading. The successful final
+resume used a fresh network namespace and set
+`net.ipv4.ip_local_port_range="49152 65535"` in that namespace to keep
+ephemeral ports away from the fixture's configured listeners.

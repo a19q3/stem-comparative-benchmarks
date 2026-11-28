@@ -1,0 +1,25 @@
+{
+  "validators": 4,
+  "ledger_versions_before": [
+    1482557,
+    1482557,
+    1482557,
+    1482557
+  ],
+  "ledger_versions_after": [
+    1544040,
+    1544040,
+    1544040,
+    1544040
+  ],
+  "seed_requested": 1440000,
+  "offered_rate": null,
+  "seed_batch": 60000,
+  "resumed_offset": 1380000,
+  "node_restarts": 0,
+  "emitter_seconds": null,
+  "seeded_accounts_before_driver": null,
+  "drain_seconds": null,
+  "batch_count": 24,
+  "peak_memory_bytes_across_bounded_batches": 21516705792
+}
