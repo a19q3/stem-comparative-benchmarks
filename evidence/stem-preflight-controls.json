@@ -1,0 +1,8 @@
+{
+  "outcome": "rejected during initialization before a workload measurement",
+  "observations": [
+    "Immediate preflight raced validator startup.",
+    "A separate readiness check exposed mismatched historical store-key and retention assignments."
+  ],
+  "recovered_binding_manifest": "stem-funded-bindings.json"
+}
