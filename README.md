@@ -88,6 +88,14 @@ and authenticated the chain through height 2191. This is a single payment
 rehearsal at a 1,000/s offer, below the rates needed to find saturation.
 [Measurement and report digest](evidence/stem-payments-1000-a1.json)
 
+The next trial used the same binary, genesis, topology and 1.44 million
+prefunded Live Cells with an offer of 2,000/s. It admitted and eventually
+observed all 360,000 writes on all validators. Of those, 358,776 were
+visible within the 180-second offer window, or 1,993.20/s. The p99 across
+acknowledged writes observed by the end of drain was 2,074.009 ms.
+Offline replay reproduced both counts at certified height 2068.
+[Measurement and report digest](evidence/stem-payments-2000-a1.json)
+
 ## First Sui payment run
 
 Keep the seed stores stopped while reflinking them. The official stress

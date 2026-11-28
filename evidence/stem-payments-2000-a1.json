@@ -1,0 +1,95 @@
+{
+  "verified_run": {
+    "prepared_trial": {
+      "storage_settings": {
+        "RATE": 2000,
+        "SECONDS": 180,
+        "DRAIN": 45,
+        "SENDERS": 256,
+        "CADENCE": 100,
+        "VM_WORKERS": 2,
+        "PAYMENT_DATA_BYTES": 0,
+        "COMPLETE_VOLUME": 1,
+        "REPLICAS": 4,
+        "PREFUND_PAYMENTS": 1,
+        "REUSE_SUBMISSIONS": 1,
+        "PAUSE_ON_FULL": 0,
+        "SHARD_SENDERS": 0,
+        "READY_SENDERS": 1,
+        "BLOCK_TRANSACTIONS": 2048,
+        "BLOCK_CYCLES": 4000000000,
+        "FUNDED_CELLS": 1440000
+      },
+      "harness_sha256": "e98779ec0b9db70a86392e6e68a348b0450f9040d6a9cf59cbf7d74e94c498a6",
+      "lock_sha256": "db3499bb589af6e46c2e62fb5d53644b5d023cb003049eb6f52be12dc968ea8e",
+      "topology_sha256": "3a236c3568eab1ad45906c7a6652eb6bbd4c7aa364f446a25008a833223cc944",
+      "genesis_sha256": "b22086da6308a3bbcd6439dbf3bdc8c109fed65fc61ab41c066f371921c96ee3"
+    },
+    "binary_sha256": {
+      "native": "5e6f108362328de17fa3e52a4927c18fd6fcba6441f383aca58a0ae529febc0e",
+      "harness": "e98779ec0b9db70a86392e6e68a348b0450f9040d6a9cf59cbf7d74e94c498a6"
+    },
+    "report_sha256": "29e9b650cb86dea8f1acff9bec0dde6ee65b9b3fccc150ebdd4e1284ef446143",
+    "independent_replay": "pass",
+    "validator_cpu_mask": "2-7,10-15,18-23,26-31",
+    "driver_cpu_mask": "0-1,16-17",
+    "retention": [
+      64,
+      64,
+      64,
+      null
+    ]
+  },
+  "measurement": {
+    "admission_tps": 1999.9944444444445,
+    "admitted": 360000,
+    "admitted_during_offer": 359999,
+    "attempted": 360000,
+    "client_drops": 0,
+    "finalized_tps_with_drain": 1987.4658808005745,
+    "latency_us": {
+      "p50": 446183,
+      "p95": 1109357,
+      "p99": 2074009
+    },
+    "offer_tps": 2000.0,
+    "offered": 360000,
+    "offered_during_window": 360000,
+    "planned": 360000,
+    "reused_connections": 307258,
+    "submission_us": {
+      "connect": {
+        "p50": 1,
+        "p95": 20,
+        "p99": 27
+      },
+      "dispatch": {
+        "p50": 52,
+        "p95": 53,
+        "p99": 57
+      },
+      "queue": {
+        "p50": 5,
+        "p95": 9,
+        "p99": 14605
+      },
+      "response": {
+        "p50": 194,
+        "p95": 24266,
+        "p99": 118672
+      },
+      "write": {
+        "p50": 5,
+        "p95": 9,
+        "p99": 11
+      }
+    },
+    "transport_write_failures": 0,
+    "visibility_tps": 1993.2,
+    "visible": 360000,
+    "visible_during_offer": 358776,
+    "visible_without_ack": 0
+  },
+  "replay": "Verified 360000 writes, 360000 acknowledgements, 360000 finalized payments, 358776 in the offer window (1993.20 TPS), at certified height 2068",
+  "fixture": "1,440,000 prefunded Live Cells"
+}
