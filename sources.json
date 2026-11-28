@@ -16,7 +16,8 @@
       "size": 1140344572,
       "browser_download_url": "https://github.com/MystenLabs/sui/releases/download/mainnet-v1.84.2/sui-mainnet-v1.84.2-ubuntu-x86_64.tgz"
     },
-    "stress_url": "https://releases.sui.io/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/stress"
+    "stress_url": "https://releases.sui.io/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/stress",
+    "stress_digest": "sha256:c28ef142a44dc5728cd2260bf3a3bac93a934612818925f1087f9efaac1b6b2c"
   },
   "aptos": {
     "repository": "https://github.com/aptos-labs/aptos-core.git",

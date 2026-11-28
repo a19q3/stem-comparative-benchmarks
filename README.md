@@ -28,3 +28,35 @@ The current research manifest pins the Stem Native V1 source and official upstre
 - Aptos uses its released node binary, Forge and Transaction Emitter built from the same locked source revision. Forge local mode supports the four-validator count and physical CPU affinity. Track the actual validator processes and pinned binary separately from the parent Forge process. [Release](https://github.com/aptos-labs/aptos-core/releases/tag/aptos-node-v1.50.1) · [Forge CLI](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/testsuite/forge-cli) · [Emitter](https://github.com/aptos-labs/aptos-core/tree/d7852a260780ff32200e7557895a43fe9f9e5918/crates/transaction-emitter)
 
 Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node came up and served local REST. The original trial files are currently unavailable. These observations establish no matched performance point. A million-object dataset, full Aptos four-node trial and matched sustained throughput remain to be measured.
+
+## Populate the Sui fixture
+
+Run from the research repository on the matched host. Both archive downloads
+verify size and SHA-256 before the runner can consume them.
+
+```sh
+sui_archive=$(python3 fetch-release.py sui)
+python3 fetch-release.py aptos
+mkdir -p artifacts/sui-bin
+tar -xzf "$sui_archive" -C artifacts/sui-bin ./sui ./sui-node ./sui-tool
+systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
+  -p MemoryMax=24G -p MemorySwapMax=0 \
+  unshare --user --map-root-user --net -- sh -eu -c '
+    ip link set lo up
+    exec python3 sui-seed.py --out runs/sui-state-1440000 --objects 1440000
+  '
+```
+
+Four funded signers submit ordinary Sui split and transfer transactions.
+Set up each CLI with a separate config file because the CLI can update RPC
+metadata during a request. A split command carries the gas coin argument,
+so the 512-argument limit bounds that command to 511 outputs. The runner
+uses checkpointed transaction effects to count distinct live IDs and checks
+the executed watermarks on all four validators. Setup bandwidth and
+latency stay out of the eventual workload windows.
+
+The checked-in pilot records 4,089 new coins from nine finalized setup
+transactions. All four validators executed checkpoint 8. The auxiliary
+read fullnode shares the validator CPU and memory budget. This verifies
+the funding path and inventory accounting. The pilot yields no sustainable
+throughput estimate. [Pilot outcome](evidence/sui-seed-pilot.json)
