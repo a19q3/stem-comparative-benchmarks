@@ -1,0 +1,32 @@
+{
+  "stem": {
+    "repository": "https://github.com/a19q3/stem.git",
+    "commit": "a960b6d8340c80073e30f8b1be0c738b3e64349b",
+    "cargo_features": [
+      "native-v1-profile"
+    ]
+  },
+  "sui": {
+    "repository": "https://github.com/MystenLabs/sui.git",
+    "tag": "mainnet-v1.84.2",
+    "commit": "fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98",
+    "asset": {
+      "name": "sui-mainnet-v1.84.2-ubuntu-x86_64.tgz",
+      "digest": "sha256:b148b73740ad1c539c9156293ba18e64560e2be6b27c3a3d95cbb9eddd87cdc2",
+      "size": 1140344572,
+      "browser_download_url": "https://github.com/MystenLabs/sui/releases/download/mainnet-v1.84.2/sui-mainnet-v1.84.2-ubuntu-x86_64.tgz"
+    },
+    "stress_url": "https://releases.sui.io/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/stress"
+  },
+  "aptos": {
+    "repository": "https://github.com/aptos-labs/aptos-core.git",
+    "tag": "aptos-node-v1.50.1",
+    "commit": "d7852a260780ff32200e7557895a43fe9f9e5918",
+    "asset": {
+      "name": "aptos-node-performance-ubuntu-24.04.tgz",
+      "digest": "sha256:d9412aa05ce6e802c3b713d229aa38589d65a129a69913d93d1ca362fed52164",
+      "size": 471190123,
+      "browser_download_url": "https://github.com/aptos-labs/aptos-core/releases/download/aptos-node-v1.50.1/aptos-node-performance-ubuntu-24.04.tgz"
+    }
+  }
+}
