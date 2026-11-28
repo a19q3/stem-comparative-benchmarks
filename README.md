@@ -40,7 +40,7 @@ python3 fetch-release.py aptos
 mkdir -p artifacts/sui-bin
 tar -xzf "$sui_archive" -C artifacts/sui-bin ./sui ./sui-node ./sui-tool
 systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
-  -p MemoryMax=24G -p MemorySwapMax=0 \
+  -p MemoryMax=24G -p MemorySwapMax=0 -p LimitNOFILE=1048576 \
   unshare --user --map-root-user --net -- sh -eu -c '
     ip link set lo up
     exec python3 sui_seed.py --out runs/sui-state-1440000 --objects 1440000
@@ -78,7 +78,7 @@ transactions before the driver's measurement window.
 
 ```sh
 systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
-  -p MemoryMax=24G -p MemorySwapMax=0 \
+  -p MemoryMax=24G -p MemorySwapMax=0 -p LimitNOFILE=1048576 \
   unshare --user --map-root-user --net -- sh -eu -c '
     ip link set lo up
     exec python3 sui-payments.py --seed runs/sui-state-1440000 \
@@ -116,7 +116,7 @@ helper paths explicitly if they differ from the defaults in the launcher.
 
 ```sh
 systemd-run --user --scope -p AllowedCPUs=0-7,10-23,26-31 \
-  -p MemoryMax=24G -p MemorySwapMax=0 \
+  -p MemoryMax=24G -p MemorySwapMax=0 -p LimitNOFILE=1048576 \
   unshare --user --map-root-user --net -- sh -eu -c '
     ip link set lo up
     exec python3 aptos-local.py --out runs/aptos-seed-4096 --seed-count 4096
@@ -135,3 +135,30 @@ after the run. A separate account creation pilot requested 4,096 accounts
 and reached ledger version 4388 on all four replicas. The smoke runs validate
 the orchestration and preparation paths. Keep their measurements separate
 from the sustained comparison. [Runtime evidence](evidence/aptos-loopback-smoke.json)
+
+
+### Bound Aptos memory during account creation
+
+A single 1.44 million account request hit the 24 GiB cgroup limit before
+producing an inventory. Use `--seed-count 1440000 --seed-batch 60000` and
+retain the dedicated 24 GiB, no-swap group. The runner records each
+successful batch and the observed ledger versions in a compact JSONL
+file. It recycles the four validator processes between batches when
+group memory reaches 16 GiB. Reopened stores must retain the previous
+ledger version and all four tips must satisfy the emitter's freshness
+requirement. To continue a stopped fixture, use the same directory and
+account plan with `--resume`.
+
+A run under systemd's default 1,024 soft descriptor limit hit a validator
+panic as the fixture grew. Set `LimitNOFILE=1048576` for the scoped study
+service. A retried incomplete batch uses the same deterministic seed and
+may add funding to addresses already created in that batch. Record the
+replayed work separately from the requested account total.
+
+After raising the descriptor limit and requiring fresh tips, the four
+nodes completed the subsequent batches and reopened successfully between
+batches. The checked-in prefix records the first 480,000 planned accounts,
+with a common ledger version of 558554 on its last row. The full 1.44
+million account inventory requires separate validation.
+[Single-batch OOM](evidence/aptos-seed-single-batch-oom.json) ·
+[Verified batch prefix](evidence/aptos-seed-bounded-prefix.json)

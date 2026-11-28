@@ -1,0 +1,123 @@
+{
+  "status": "verified partial setup",
+  "memory_limit_gib": 24,
+  "seed_batch": 60000,
+  "target_accounts": 1440000,
+  "batch_total_accounts": 480000,
+  "validation": "official minter exited successfully and all four endpoints observed the reported ledger version",
+  "closed_failures": {
+    "single_invocation": "OOM kill at 24 GiB",
+    "early_rest_after_reopen": "official emitter rejected the stale committed timestamp",
+    "default_systemd_soft_nofile": "1024 led to node errors and a validator panic during account preparation"
+  },
+  "retry_notes": "An interrupted batch reuses its deterministic seed. Funding the same addresses can increase their existing balances.",
+  "batches": [
+    {
+      "offset": 0,
+      "requested_accounts": 60000,
+      "duration_seconds": 61.598883263010066,
+      "ledger_versions": [
+        62274,
+        62274,
+        62274,
+        62274
+      ],
+      "memory_current_bytes": 11691876352,
+      "memory_peak_bytes": 12274728960
+    },
+    {
+      "offset": 60000,
+      "requested_accounts": 60000,
+      "duration_seconds": 62.080603312002495,
+      "ledger_versions": [
+        124743,
+        124743,
+        124743,
+        124743
+      ],
+      "memory_current_bytes": 14881980416,
+      "memory_peak_bytes": 15639687168
+    },
+    {
+      "offset": 120000,
+      "requested_accounts": 60000,
+      "duration_seconds": 64.97712877197773,
+      "ledger_versions": [
+        186888,
+        186888,
+        186888,
+        186888
+      ],
+      "memory_current_bytes": 17532534784,
+      "memory_peak_bytes": 18464161792
+    },
+    {
+      "offset": 180000,
+      "requested_accounts": 60000,
+      "duration_seconds": 59.71678360001533,
+      "ledger_versions": [
+        249049,
+        249049,
+        249049,
+        249049
+      ],
+      "memory_current_bytes": 19072987136,
+      "memory_peak_bytes": 20135632896
+    },
+    {
+      "offset": 240000,
+      "requested_accounts": 60000,
+      "duration_seconds": 57.78959520900389,
+      "ledger_versions": [
+        311432,
+        311432,
+        311432,
+        311432
+      ],
+      "memory_current_bytes": 20673540096,
+      "memory_peak_bytes": 21516705792
+    },
+    {
+      "offset": 300000,
+      "requested_accounts": 60000,
+      "duration_seconds": 41.951632915996015,
+      "ledger_versions": [
+        435288,
+        435288,
+        435288,
+        435288
+      ],
+      "memory_current_bytes": 13467242496,
+      "memory_peak_bytes": 13802569728,
+      "node_restarts": 0
+    },
+    {
+      "offset": 360000,
+      "requested_accounts": 60000,
+      "duration_seconds": 40.85823838101351,
+      "ledger_versions": [
+        496913,
+        496913,
+        496913,
+        496913
+      ],
+      "memory_current_bytes": 17884692480,
+      "memory_peak_bytes": 18258366464,
+      "node_restarts": 0
+    },
+    {
+      "offset": 420000,
+      "requested_accounts": 60000,
+      "duration_seconds": 42.77586892899126,
+      "ledger_versions": [
+        558554,
+        558554,
+        558554,
+        558554
+      ],
+      "memory_current_bytes": 16785776640,
+      "memory_peak_bytes": 18258366464,
+      "node_restarts": 1
+    }
+  ]
+}

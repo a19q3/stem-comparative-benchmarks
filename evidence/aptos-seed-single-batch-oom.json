@@ -1,0 +1,11 @@
+{
+  "requested_accounts": 1440000,
+  "batch_count_setting": 1,
+  "outcome": "cgroup OOM kill",
+  "memory_limit_gib": 24,
+  "reported_memory_peak_gib": 24,
+  "wall_seconds": 189.83,
+  "cgroup_cpu_seconds": 1988.432,
+  "confirmed_total_accounts": null,
+  "notes": "One emitter and four validators shared the resource budget. The run ended before a verified account inventory was available."
+}

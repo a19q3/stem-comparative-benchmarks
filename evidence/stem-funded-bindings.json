@@ -1,0 +1,26 @@
+[
+  {
+    "store": 0,
+    "key": 1,
+    "archive": false,
+    "history_window": 64
+  },
+  {
+    "store": 1,
+    "key": 0,
+    "archive": false,
+    "history_window": 64
+  },
+  {
+    "store": 2,
+    "key": 2,
+    "archive": false,
+    "history_window": 64
+  },
+  {
+    "store": 3,
+    "key": 3,
+    "archive": true,
+    "history_window": null
+  }
+]
