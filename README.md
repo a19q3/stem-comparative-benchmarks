@@ -34,6 +34,16 @@ Record offered, actual sent, admitted, rejected and pending separately. Offer 1K
 
 Distinguish finalized transactions, executed success or failure, business operations, visibility on all replicas and persisted state after reopen. For Sui record PTB commands independently of transactions. For Aptos record full cluster results from Forge/Emitter independently of Block-STM execution-only tests. Collect p99 at 4K offers/s, confirmed throughput at 20K offers/s, CPU seconds per 10,000 verified transactions, peak RSS by replica, and physical disk writes per transaction. A shared NVMe requires run-isolated device counters or explicit attribution to the arm's cgroup. Record missing, pending or unverified observations alongside completed work.
 
+The current Sui payments driver leaves the 1.44 million seeded objects
+as background state. It creates its own transfer objects and gas coins
+and reuses each payload after a successful response. At 8,000/s and
+20,000/s targets with an in-flight ratio of five, it configures 40,000
+and 100,000 transfer payloads, respectively. The Stem arm consumes
+independent prefunded Live Cells. Match the active state footprint and
+access pattern in addition to the initial state scale before interpreting
+cross-chain differences in CPU or disk work as protocol differences.
+[Pinned Sui payload construction and reuse](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/workloads/transfer_object.rs#L38-L125)
+
 ## Source pins
 
 The current research manifest pins the Stem Native V1 source and official upstream releases. Fetch the releases over HTTPS and verify the asset digests before extracting. Keep build and database scratch outside the tracked repository and run `cargo clean --target-dir <study-target>` after copying any binaries used in evidence.
