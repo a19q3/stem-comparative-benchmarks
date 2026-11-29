@@ -1,0 +1,250 @@
+{
+  "chain": "Stem",
+  "positions": 32,
+  "background_live_cells": 1440000,
+  "configured_rate": 100,
+  "offer_seconds": 180,
+  "summary": {
+    "admission_tps": 100.0,
+    "admitted": 18000,
+    "admitted_during_offer": 18000,
+    "attempted": 18000,
+    "client_drops": 0,
+    "finalized_tps_with_drain": 99.61067389465327,
+    "latency_us": {
+      "p50": 395035,
+      "p95": 480782,
+      "p99": 737569
+    },
+    "offer_tps": 100.0,
+    "offered": 18000,
+    "offered_during_window": 18000,
+    "planned": 18000,
+    "reused_connections": 17759,
+    "submission_us": {
+      "connect": {
+        "p50": 1,
+        "p95": 2,
+        "p99": 31
+      },
+      "dispatch": {
+        "p50": 53,
+        "p95": 63,
+        "p99": 65
+      },
+      "queue": {
+        "p50": 8,
+        "p95": 17,
+        "p99": 20
+      },
+      "response": {
+        "p50": 971,
+        "p95": 9648,
+        "p99": 15858
+      },
+      "write": {
+        "p50": 9,
+        "p95": 15,
+        "p99": 27
+      }
+    },
+    "transport_write_failures": 0,
+    "visibility_tps": 99.80555555555556,
+    "visible": 18000,
+    "visible_during_offer": 17965,
+    "visible_without_ack": 0
+  },
+  "minute_boundaries": [
+    {
+      "elapsed_seconds": 60,
+      "dispatched": 6000,
+      "common_lower": {
+        "applied": 5958
+      },
+      "pending_upper": 42
+    },
+    {
+      "elapsed_seconds": 120,
+      "dispatched": 12000,
+      "common_lower": {
+        "applied": 11955
+      },
+      "pending_upper": 45
+    },
+    {
+      "elapsed_seconds": 180,
+      "dispatched": 18000,
+      "common_lower": {
+        "applied": 17965
+      },
+      "pending_upper": 35
+    }
+  ],
+  "audit": {
+    "applied": 18000,
+    "cycles": 70599799509,
+    "fee": 36000000,
+    "head_updates": 36000,
+    "height": 1990,
+    "included": 18000,
+    "market_active": 1,
+    "market_maximum_fills": 18000,
+    "market_minimum_fills": 18000,
+    "registered_heads": 34,
+    "serial_replay_us": 85415522
+  },
+  "measurements": {
+    "validator_sample_seconds": 179.98117,
+    "aggregate_validator_cpu_seconds": 125.3,
+    "peak_sampled_validator_resident_kib": 6379456,
+    "peak_resident_kib_by_validator": [
+      1560212,
+      1619272,
+      1565704,
+      1634268
+    ]
+  },
+  "identity": {
+    "binary_sha256": "5e6f108362328de17fa3e52a4927c18fd6fcba6441f383aca58a0ae529febc0e",
+    "harness_sha256": "e2a1663d98436cfa39557f0c826644ac1034d9aed54e365e44ef0f4767f0120c",
+    "genesis.json_sha256": "8fa3381d5cd149b15924c258e3bf32e2b51bf32421ad332d63ba08dc8e776170",
+    "workload.bin_sha256": "eb2b36dd953f599284c3c223426810eaff19373720bd69b3b3a6d49d26527513"
+  },
+  "raw_trace_sha256": "c9d8c69f16fc31016a8d931bbc4429515439de92f04614e412ab6f6554d26057",
+  "replayed_reserves": {
+    "pool": [
+      1180000,
+      856291
+    ],
+    "positions": [
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4495
+      ],
+      [
+        34370,
+        4494
+      ],
+      [
+        34370,
+        4494
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4488
+      ],
+      [
+        34380,
+        4488
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4486
+      ],
+      [
+        34380,
+        4486
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4488
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4486
+      ],
+      [
+        34380,
+        4487
+      ],
+      [
+        34380,
+        4486
+      ]
+    ]
+  }
+}

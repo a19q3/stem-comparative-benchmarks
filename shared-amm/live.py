@@ -135,13 +135,26 @@ def sui_trial(args, cases, data):
     with cluster(sui.with_name("sui-node"), fixture, logs=args.work) as configs:
         ready(lambda: common(configs, seed_tip), "funded Sui fixture readiness")
         ready(rpc_ready, "Sui private RPC readiness")
+        gas = []
+        if args.sui_driver:
+            last_split = json.loads((source / "inventory-0.jsonl").read_text().splitlines()[-1])
+            funding = json_result(command("tx-block", last_split["digest"]))
+            payer = funding["effects"]["gasObject"]["reference"]["objectId"]
+            gas = ["--gas", payer]
         publication = json_result(command("test-publish", package, "--build-env", "testnet",
                                           "--pubfile-path", args.work / "publication.toml",
-                                          "--gas-budget", "1000000000"))
+                                          "--gas-budget", "1000000000", *gas))
         published, _, _ = certify(configs, publication)
         package_id, = [item["packageId"] for item in published["objectChanges"] if item["type"] == "published"]
         pool = object_id(published, "Pool")
         inventory = object_id(published, "Inventory")
+        if args.sui_driver:
+            from sui_load import drive
+
+            config = {"output": str(args.work), "pool": pool, "inventory": inventory, "package": package_id,
+                      "owner": owner, "keystore": str(fixture / "benchmark.keystore"), "gas": payer,
+                      "positions": 32, "amount": 10, "minimum": 1, "rate": args.rate, "seconds": args.seconds}
+            return drive(args, config, lambda result: certify(configs, result), configs)
         opened, _, _ = certify(configs, call(package_id, "open_position", inventory, owner))
         position = object_id(opened, "Position")
         if reserves(pool) != cases["pool"] or reserves(position) != cases["position"]:
@@ -215,6 +228,10 @@ def aptos_trial(args, cases, data):
                    "--encoding", "hex", "--assume-yes", "--gas-unit-price", "100", "--max-gas", "200000"]
         cli([args.aptos_cli, "move", "publish", "--package-dir", package, "--included-artifacts", "none",
              "--named-addresses", f"shared_amm={publisher}", *options])
+        if args.aptos_driver:
+            from aptos_load import drive
+
+            return drive(args, module, publisher, key_file, targets, aptos["ledger"], fetch, pair)
         cli([args.aptos_cli, "move", "run", "--function-id", f"{module}::open_position", *options])
         if reserves(primary, "Pool") != cases["pool"] or reserves(primary, "Position") != cases["position"]:
             raise ValueError("incorrect Aptos initial reserve or position")
@@ -274,6 +291,13 @@ def main():
     parser.add_argument("--seed", type=Path, required=True)
     parser.add_argument("--framework", type=Path, required=True)
     parser.add_argument("--aptos-cli", type=Path)
+    parser.add_argument("--sui-driver", type=Path, help="enable the paced Sui load arm with this SDK driver")
+    parser.add_argument("--aptos-driver", type=Path, help="enable the paced Aptos load arm with this SDK driver")
+    parser.add_argument("--aptos-observer", choices=("sdk", "ledger", "rest-ledger"), default="sdk")
+    parser.add_argument("--aptos-position-window", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--rate", type=int, default=100, help="scheduled swaps per second")
+    parser.add_argument("--seconds", type=int, default=180, help="fixed offer window in seconds")
+    parser.add_argument("--drain", type=int, default=45, help="observe for this long after the offer")
     parser.add_argument("--work", type=Path, required=True)
     args = parser.parse_args()
     args.framework = args.framework.resolve(strict=True)
@@ -281,11 +305,17 @@ def main():
     args.work.mkdir(mode=0o700)
     if args.chain == "aptos" and args.aptos_cli is None:
         parser.error("the Aptos arm needs --aptos-cli")
+    if (args.sui_driver and args.chain != "sui") or (args.aptos_driver and args.chain != "aptos"):
+        parser.error("the load driver must match the selected chain")
+    load = args.sui_driver or args.aptos_driver
+    if load and (min(args.rate, args.seconds, args.drain) < 1 or args.rate * args.seconds > 100_000):
+        parser.error("the load arm requires a positive bounded offer and drain")
     cases = json.loads((STUDY / "cases.json").read_text())
     trial = sui_trial if args.chain == "sui" else aptos_trial
     with TemporaryDirectory(prefix="stores-", dir=args.work) as directory:
         observation = trial(args, cases, Path(directory))
-    verify(cases, observation)
+    if not load:
+        verify(cases, observation)
     (args.work / "observation.json").write_text(json.dumps(observation, indent=2) + "\n")
 
 

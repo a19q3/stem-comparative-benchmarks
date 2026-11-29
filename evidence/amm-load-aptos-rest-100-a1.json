@@ -1,0 +1,232 @@
+{
+  "chain": "Aptos",
+  "validators": 4,
+  "configured_rate": 100,
+  "positions": 32,
+  "offer_seconds": 180,
+  "start_wall_us": 1795915976424863,
+  "end_wall_us": 1795916156424863,
+  "planned": 18000,
+  "dispatched_in_window": 12564,
+  "driver_peak_in_flight": 32,
+  "driver_drops": {
+    "slot_busy": 5436
+  },
+  "driver_errors": 0,
+  "submission_replies": 12564,
+  "driver_reply_latency_us": {
+    "p50": 290457,
+    "p99": 697838
+  },
+  "sampled_common_visibility_latency_us": {
+    "p50": 915008,
+    "p99": 1574920
+  },
+  "common_watermark_bounds": [
+    1570030,
+    1570204
+  ],
+  "common_watermark_after_drain": 1570602,
+  "common_at_end_lower": {
+    "applied": 12474
+  },
+  "common_at_end_upper": {
+    "applied": 12564
+  },
+  "common_after_drain": {
+    "applied": 12564
+  },
+  "pending_after_drain": 0,
+  "minute_boundaries": [
+    {
+      "elapsed_seconds": 60,
+      "dispatched": 4310,
+      "common_lower": {
+        "applied": 4223
+      },
+      "pending_upper": 87
+    },
+    {
+      "elapsed_seconds": 120,
+      "dispatched": 8611,
+      "common_lower": {
+        "applied": 8508
+      },
+      "pending_upper": 103
+    },
+    {
+      "elapsed_seconds": 180,
+      "dispatched": 12564,
+      "common_lower": {
+        "applied": 12474
+      },
+      "pending_upper": 90
+    }
+  ],
+  "replayed_reserves": {
+    "pool": [
+      1125640,
+      894343
+    ],
+    "positions": [
+      [
+        36100,
+        3281
+      ],
+      [
+        36080,
+        3296
+      ],
+      [
+        36060,
+        3310
+      ],
+      [
+        36060,
+        3312
+      ],
+      [
+        36070,
+        3304
+      ],
+      [
+        36080,
+        3297
+      ],
+      [
+        36070,
+        3308
+      ],
+      [
+        36060,
+        3314
+      ],
+      [
+        36080,
+        3297
+      ],
+      [
+        36100,
+        3279
+      ],
+      [
+        36110,
+        3270
+      ],
+      [
+        36090,
+        3287
+      ],
+      [
+        36040,
+        3331
+      ],
+      [
+        36020,
+        3347
+      ],
+      [
+        36060,
+        3313
+      ],
+      [
+        36100,
+        3281
+      ],
+      [
+        36080,
+        3298
+      ],
+      [
+        36090,
+        3289
+      ],
+      [
+        36060,
+        3314
+      ],
+      [
+        36040,
+        3330
+      ],
+      [
+        36070,
+        3304
+      ],
+      [
+        36070,
+        3302
+      ],
+      [
+        36080,
+        3294
+      ],
+      [
+        36070,
+        3303
+      ],
+      [
+        36060,
+        3314
+      ],
+      [
+        36100,
+        3281
+      ],
+      [
+        36110,
+        3274
+      ],
+      [
+        36090,
+        3288
+      ],
+      [
+        36060,
+        3314
+      ],
+      [
+        36060,
+        3313
+      ],
+      [
+        36060,
+        3314
+      ],
+      [
+        36080,
+        3298
+      ]
+    ]
+  },
+  "completion_observer": "rest-ledger",
+  "ledger_boundary_commitments": {
+    "1570030": {
+      "transaction_hash": "0x0334bcfab0584b46b8eca12a9355e235cd3e30f840c0f11cdde827184c4b2772",
+      "accumulator_root_hash": "0x64c3e58de296748acdab72e88a592bc3302e99fc2b8821abe5143d472212fd43"
+    },
+    "1570204": {
+      "transaction_hash": "0x1845ca246e1f8943b82faa5dedec90ba050ade38faff6d13ae96e83b0c38c4f1",
+      "accumulator_root_hash": "0x31c2d1d73150214f88ef89ea90dd015f24103d42060c16dd2128bb7a2e7981ab"
+    },
+    "1570602": {
+      "transaction_hash": "0x27b856b4568066c4b984dcf89fc9ea5cd7232b59bd01b4fb78f4837cdedda6df",
+      "accumulator_root_hash": "0xda45d408168e783e54e2facf039e8028f5eed8ce4d88f7db1ab032a8fbd168c2"
+    }
+  },
+  "resources": {
+    "sampled_window_seconds": 179.378532627,
+    "cgroup_cpu_seconds": 2030.279053,
+    "mean_cgroup_cpu_cores": 11.318405961218144,
+    "cgroup_lifetime_memory_peak_at_last_offer_sample": 11041763328,
+    "aggregate_validator_cpu_seconds": 2013.24,
+    "peak_sampled_validator_resident_bytes": 8753655808,
+    "peak_resident_bytes_by_validator": [
+      2300735488,
+      2143793152,
+      2133327872,
+      2175799296
+    ]
+  },
+  "raw_trace_sha256": "0fae43b2d0f81105e9d72093cb4396764d1bd60efaf4e4f481cb64689670113a"
+}

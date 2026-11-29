@@ -1,0 +1,9 @@
+{
+  "name": "stem-shared-amm-drivers",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aptos-labs/ts-sdk": "7.5.0",
+    "@mysten/sui": "2.39.1"
+  }
+}

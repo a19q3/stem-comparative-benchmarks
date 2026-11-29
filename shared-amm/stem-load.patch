@@ -1,0 +1,36 @@
+diff --git a/tests/native_store/lineage.rs b/tests/native_store/lineage.rs
+index ea626c1..41774ea 100644
+--- a/tests/native_store/lineage.rs
++++ b/tests/native_store/lineage.rs
+@@ -692 +692 @@ impl DynamicLineage {
+-            1000,
++            super::lineage_load::command_expiration(),
+diff --git a/tests/native_store/lineage_load.rs b/tests/native_store/lineage_load.rs
+index 9f8f749..9fe0e9f 100644
+--- a/tests/native_store/lineage_load.rs
++++ b/tests/native_store/lineage_load.rs
+@@ -29,0 +30,8 @@ const POOL_INVENTORY: u128 = 1_000_000;
++pub(super) fn command_expiration() -> u64 {
++    if std::env::var_os("STEM_AMM_BACKGROUND_CELLS").is_some() {
++        10_000
++    } else {
++        1_000
++    }
++}
++
+diff --git a/tests/native_store/storage_load.rs b/tests/native_store/storage_load.rs
+index 741a7d1..cd90ce9 100644
+--- a/tests/native_store/storage_load.rs
++++ b/tests/native_store/storage_load.rs
+@@ -275 +275,6 @@ fn sustained_storage(mode: Option<lineage_load::Mode>) -> Result<()> {
+-    let funding = if load.prefund_payments {
++    let funding = if let Some(cells) = std::env::var_os("STEM_AMM_BACKGROUND_CELLS") {
++        ensure!(mode == Some(lineage_load::Mode::HotspotAmm));
++        let cells: usize = cells.to_str().context("background Cell count")?.parse()?;
++        ensure!((1..=2_000_000).contains(&cells));
++        funding_splits(&mut fixture, cells)?
++    } else if load.prefund_payments {
+@@ -320 +325,2 @@ fn sustained_storage(mode: Option<lineage_load::Mode>) -> Result<()> {
+-            (load.seconds + load.drain + 10) * 1000 / load.cadence_ms < 1000,
++            (load.seconds + load.drain + 10) * 1000 / load.cadence_ms
++                < lineage_load::command_expiration(),

@@ -1,6 +1,7 @@
 """Reconcile Sui checkpoint transactions with four execution watermarks."""
 
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -60,7 +61,8 @@ def classify(transaction):
     return f"{operation}_{'ok' if status.success else 'failed'}", counter
 
 
-def scan_checkpoints(endpoint, lower, upper, path):
+@contextmanager
+def checkpoint_client(endpoint):
     with grpc.insecure_channel(endpoint, options=[("grpc.max_receive_message_length", 32 * 1024**2)]) as channel:
         pool = descriptor_pool.DescriptorPool(ProtoReflectionDescriptorDatabase(channel))
         method = pool.FindServiceByName(LEDGER).methods_by_name["GetCheckpoint"]
@@ -70,6 +72,11 @@ def scan_checkpoints(endpoint, lower, upper, path):
             f"/{LEDGER}/{method.name}", request_serializer=request.SerializeToString,
             response_deserializer=response.FromString,
         )
+        yield request, get_checkpoint
+
+
+def scan_checkpoints(endpoint, lower, upper, path):
+    with checkpoint_client(endpoint) as (request, get_checkpoint):
         prior = None
         with path.open("x") as trace:
             for sequence in range(lower, upper + 1):

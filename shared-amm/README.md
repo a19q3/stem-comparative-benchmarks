@@ -37,10 +37,10 @@ tests.
 Setup uses synthetic inventory. The Sui fixture restricts allocation to
 the holder of its `Inventory` object. The Aptos fixture allocates the same
 bounded quantity to the first 32 accounts that register their positions.
-The qualification trace uses one enrolled trader and does not time
-allocation. Load qualification requires a matched pool of funded traders,
-steady-state arrivals and separately measured failures and successful
-swaps.
+The conformance trace uses one enrolled trader and does not time
+allocation. The paced load study funds 32 positions and separately
+records scheduled arrivals, dispatched swaps, and common executions.
+[Fixed-window load results and reproduction](LOAD.md)
 
 ## Reproduction
 
