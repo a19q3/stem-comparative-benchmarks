@@ -253,3 +253,59 @@ configuration. The observed difference in offer and the one-second Move
 visibility intervals bound comparisons at this rate. The Move bytecode
 and source hashes identify the expanded funding fixtures. Capacity and
 tail behavior at higher rates still require repeated windows.
+
+### Fixed 500/s window
+
+| Arm | Issued in 180 s | Common successful swaps at deadline | Common swaps/s in the window | Common successful swaps after drain |
+| --- | ---: | ---: | ---: | ---: |
+| Stem | 89,902 | 89,618 | 497.88 | 89,902 |
+| Sui | 89,767 | 89,189–89,661 | 495.49–498.12 | 89,767 |
+| Aptos, two-sequence SDK observer | 89,263 | 88,727–89,203 | 492.93–495.57 | 89,263 |
+
+All issued swaps applied and each ending reserve matched the oracle.
+Stem independently verified native finality and replayed from genesis
+to height 1,620 in 153.14 seconds. Stem skipped 98 arrivals when its
+local dispatch queue filled, 58 in the second starting at 44 s and 40
+in the second starting at 143 s. Sui skipped 200 late arrivals, 32 at
+busy positions and one when the offer closed. Aptos skipped 736 at
+busy positions and one when the offer closed. All three dispatch gaps
+were below 1% of the scheduled offer.
+[Stem archive](../evidence/amm-load-stem-500-a1.json) ·
+[Sui archive](../evidence/amm-load-sui-500-a1.json) ·
+[Aptos archive](../evidence/amm-load-aptos-500-a1.json)
+
+| Arm | Validator CPU seconds per 10,000 common swaps | Four-validator sampled peak RSS, GiB | 60/120/180 s pending upper bounds |
+| --- | ---: | ---: | --- |
+| Stem | 55.34 | 6.47 | 339 / 315 / 284 |
+| Sui | 45.08 | 5.02 | 146 / 272 / 578 |
+| Aptos | 251.52 | 10.33 | 700 / 613 / 536 |
+
+CPU uses the conservative deadline count and excludes driver processes
+and auxiliary read nodes. Sui's sampled pending interval at the end was
+106–578 swaps. Its earlier pending upper bounds fell inside this interval,
+so the coarse samples leave the queue trend unresolved.
+
+Use `--positions 256 --rate 500` for the Move arms and
+`STEM_AMM_POSITIONS=256` with `--rate 500` for Stem. Keep the 180-second
+offer, 45-second drain and the same pool and order economics. This
+window runs in Stem, Sui, Aptos order. All 256 funded positions on each
+chain share the same pool.
+
+The Move archive now reports bounds on all-four-replica visibility
+latency. For each executed swap, the lower bound uses the start of the
+last sample in which a replica was below that swap's watermark. The
+upper bound uses the end of the first sample in which all four replicas
+reached it. The quantiles use those two sets of per-swap bounds. Driver
+reply latency remains a separate metric. The first observed common
+confirmation p99 was 985 ms for Stem. Four-replica visibility p99 was
+bounded at 358–1,431 ms for Sui and 923–1,929 ms for Aptos. The Sui and
+Aptos driver reply p99s were 223 and 1,005 ms. A single window with
+overlapping visibility intervals leaves capacity and latency rankings
+open.
+
+The fixed-size forward-swap oracle accepts 252,394 consecutive swaps from
+the current reserves before integer rounding makes the next quote zero.
+At 180,000 swaps the reserve remains 2,800,000 X and 424,788 Y. A 1,000/s
+180-second trial therefore fits the current pool economics. Offers beyond
+252,394 forward swaps require more liquidity or a different trade mix.
+Runs above 100,000 planned arrivals also require a larger trace budget.

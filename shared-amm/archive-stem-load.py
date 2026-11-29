@@ -7,7 +7,7 @@ import lzma
 import os
 from pathlib import Path
 
-from amm_load import stem_reserves
+from amm_load import stem_not_offered, stem_reserves
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
     minutes = []
     for elapsed in range(60, load["seconds"] + 1, 60):
         cut = elapsed * 10**6
-        sent = sum(0 <= row["offered_us"] <= cut for row in arrivals.values())
+        sent = sum(row["offered_us"] is not None and 0 <= row["offered_us"] <= cut for row in arrivals.values())
         common = {tx for block in report["blocks"] if block["seen_us"] <= cut
                   for tx in block["ids"] if tx in arrivals}
         minutes.append({"elapsed_seconds": elapsed, "dispatched": sent, "common_lower": {"applied": len(common)},
@@ -50,6 +50,7 @@ def main():
     summary = {
         "chain": "Stem", "positions": positions, "background_live_cells": funding["outputs"],
         "configured_rate": load["rate"], "offer_seconds": load["seconds"], "summary": report["summary"],
+        "driver_not_offered": stem_not_offered(arrivals.values()),
         "minute_boundaries": minutes, "audit": {key: value for key, value in audit.items() if key not in ("heads", "clob")},
         "measurements": {
             "validator_sample_seconds": (last["at_us"] - first["at_us"]) / 10**6,

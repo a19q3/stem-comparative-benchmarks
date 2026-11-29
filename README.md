@@ -59,7 +59,7 @@ I/O are still included in the service's cgroup totals.
 The shared-reserve AMM passed the same nine ordered actions across all
 three networks, including five committed rejections with unchanged
 reserves. The paced single-pool trials use those same swap semantics
-at 100 and 250 scheduled swaps/s. The 250/s trial uses 128 funded
+at 100, 250 and 500 scheduled swaps/s. The 500/s trial uses 256 funded
 positions and measures actual dispatch and common executions separately.
 [AMM conformance](shared-amm/README.md) · [Paced AMM load](shared-amm/LOAD.md)
 

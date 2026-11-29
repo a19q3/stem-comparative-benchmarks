@@ -91,6 +91,10 @@ def stem_reserves(heads, positions):
     return {"pool": reserves[0], "positions": reserves[1:]}
 
 
+def stem_not_offered(deliveries):
+    return dict(Counter(row["error"] or "unspecified" for row in deliveries if row["offered_us"] is None))
+
+
 def percentiles(samples):
     ordered = sorted(samples)
     if not ordered:
@@ -139,9 +143,17 @@ def audit(chain, config, driver, samples, initial, observed, scan):
         raise ValueError("replica watermarks regressed during the trial")
     checkpoints = [min(sample["replicas"]) for sample in samples]
 
-    def lifetime(row):
-        common = samples[bisect_left(checkpoints, row["watermark"])]["end_ns"] // 1000 - driver["start_wall_us"]
-        return common - cohort[row["digest"]]["dispatched_us"]
+    first_sample_latencies, lower_latencies, upper_latencies = [], [], []
+    for row in seen.values():
+        index = bisect_left(checkpoints, row["watermark"])
+        dispatched = driver["start_wall_us"] + cohort[row["digest"]]["dispatched_us"]
+        first_common_end = samples[index]["end_ns"]
+        first_sample_latencies.append(first_common_end // 1000 - dispatched)
+        upper_latencies.append((first_common_end + 999) // 1000 - dispatched)
+        # At least one replica was below the watermark during the preceding
+        # sample. Its start is a conservative lower bound across all replicas.
+        previous_start = samples[index - 1]["start_ns"] // 1000 if index else dispatched
+        lower_latencies.append(max(0, previous_start - dispatched))
 
     minutes = []
     for elapsed in range(60, config["seconds"] + 1, 60):
@@ -159,7 +171,9 @@ def audit(chain, config, driver, samples, initial, observed, scan):
         "driver_errors": sum("error" in row for row in arrivals),
         "submission_replies": sum("admitted_us" in row for row in cohort.values()) if chain == "Aptos" else None,
         "driver_reply_latency_us": percentiles([row["response_us"] - row["dispatched_us"] for row in cohort.values() if "response_us" in row]),
-        "sampled_common_visibility_latency_us": percentiles([lifetime(row) for row in seen.values()]),
+        "sampled_common_visibility_latency_us": percentiles(first_sample_latencies),
+        "common_visibility_latency_bounds_us": {"lower": percentiles(lower_latencies),
+                                                "upper": percentiles(upper_latencies)},
         "common_watermark_bounds": [lower, upper], "common_watermark_after_drain": final,
         "common_at_end_lower": counts(lower), "common_at_end_upper": counts(upper),
         "common_after_drain": counts(final), "pending_after_drain": len(cohort) - len(seen),

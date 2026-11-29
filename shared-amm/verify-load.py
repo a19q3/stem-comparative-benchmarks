@@ -6,7 +6,7 @@ import json
 import lzma
 from pathlib import Path
 
-from amm_load import audit, replay, stem_reserves
+from amm_load import audit, replay, stem_not_offered, stem_reserves
 
 
 def verify_stem(summary, trace):
@@ -18,9 +18,13 @@ def verify_stem(summary, trace):
     drained = {tx for block in trace["blocks"] for tx in block["ids"] if tx in arrivals}
     assert len(in_window) == expected["visible_during_offer"]
     assert len(drained) == expected["visible"] == trace["lineage_audit"]["applied"]
-    offered = sum(0 <= row["offered_us"] < summary["offer_seconds"] * 10**6 for row in arrivals.values())
+    offered = {tx for tx, row in arrivals.items() if row["offered_us"] is not None}
+    assert drained <= offered
+    in_offer = sum(0 <= arrivals[tx]["offered_us"] <= summary["offer_seconds"] * 10**6 for tx in offered)
     acknowledged = sum(row["acknowledged_us"] is not None for row in arrivals.values())
-    assert offered == expected["offered_during_window"]
+    assert in_offer == expected["offered_during_window"]
+    if "driver_not_offered" in summary:
+        assert stem_not_offered(arrivals.values()) == summary["driver_not_offered"]
     assert acknowledged == expected["admitted"]
     assert summary["background_live_cells"] == trace["funding"]["outputs"]
     reserves = stem_reserves(trace["lineage_audit"]["heads"], summary["positions"])
@@ -51,6 +55,10 @@ def verify_move(summary, trace):
     samples = trace["visibility"]
     derived = audit(summary["chain"], config, trace["driver"], samples, min(samples[0]["replicas"]),
                     trace["reserves"], scan)
+    if "common_visibility_latency_bounds_us" not in summary:
+        # Before the interval was reported, the archive stored the first
+        # common sample time alone.
+        del derived["common_visibility_latency_bounds_us"]
     assert all(summary[key] == value for key, value in derived.items())
     return len(ledger)
 
