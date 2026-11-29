@@ -1,0 +1,15 @@
+{
+  "pool": [1000000, 1000000],
+  "position": [40000, 0],
+  "actions": [
+    {"label": "exact_minimum_x", "sell_y": false, "amount": 100, "minimum": 99},
+    {"label": "above_quote", "sell_y": false, "amount": 100, "minimum": 100},
+    {"label": "zero_input", "sell_y": false, "amount": 0, "minimum": 0},
+    {"label": "rounds_to_zero", "sell_y": false, "amount": 1, "minimum": 0},
+    {"label": "insufficient_x", "sell_y": false, "amount": 40000, "minimum": 1},
+    {"label": "exact_minimum_y", "sell_y": true, "amount": 50, "minimum": 50},
+    {"label": "insufficient_y", "sell_y": true, "amount": 50, "minimum": 1},
+    {"label": "second_forward_leg", "sell_y": false, "amount": 1050, "minimum": 1048},
+    {"label": "second_reverse_leg", "sell_y": true, "amount": 1000, "minimum": 1001}
+  ]
+}

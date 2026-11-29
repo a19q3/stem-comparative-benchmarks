@@ -1,0 +1,10 @@
+[package]
+name = "StemComparisonAMM"
+version = "1.0.0"
+upgrade_policy = "immutable"
+
+[dependencies.MoveStdlib]
+local = "../move-stdlib"
+
+[addresses]
+shared_amm = "_"

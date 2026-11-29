@@ -32,6 +32,12 @@
     "repository": "https://github.com/aptos-labs/aptos-core.git",
     "tag": "aptos-node-v1.50.1",
     "commit": "d7852a260780ff32200e7557895a43fe9f9e5918",
+    "move_cli": {
+      "tag": "aptos-cli-v9.6.0",
+      "asset": "aptos-cli-9.6.0-Ubuntu-24.04-x86_64.zip",
+      "digest": "sha256:be21e3f47588560fb309aea1362f93ce2b12c5e88be3d074822a9a7c816a2546",
+      "browser_download_url": "https://github.com/aptos-labs/aptos-core/releases/download/aptos-cli-v9.6.0/aptos-cli-9.6.0-Ubuntu-24.04-x86_64.zip"
+    },
     "asset": {
       "name": "aptos-node-performance-ubuntu-24.04.tgz",
       "digest": "sha256:d9412aa05ce6e802c3b713d229aa38589d65a129a69913d93d1ca362fed52164",

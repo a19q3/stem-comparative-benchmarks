@@ -1,0 +1,220 @@
+{
+  "chain": "Sui",
+  "validators": 4,
+  "restart": "pass",
+  "package": "0x04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb",
+  "rows": [
+    {
+      "label": "exact_minimum_x",
+      "outcome": "applied",
+      "digest": "GE7bVHX5EFH35B9jV8BjPBnwxE88ucbCyRj9ibyrbNb9",
+      "checkpoint": 1485,
+      "replica_checkpoints": [
+        1485,
+        1485,
+        1485,
+        1485
+      ],
+      "status": {
+        "status": "success"
+      },
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "above_quote",
+      "outcome": "rejected",
+      "digest": "DJQv3abUEhzEr4k35vvA2WVWheBbWVwwyDwPz9G1QD6C",
+      "checkpoint": 1487,
+      "replica_checkpoints": [
+        1487,
+        1487,
+        1487,
+        1487
+      ],
+      "status": {
+        "status": "failure",
+        "error": "MoveAbort(MoveLocation { module: ModuleId { address: 04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb, name: Identifier(\"market\") }, function: 3, instruction: 59, function_name: Some(\"output\") }, 4) in command 0"
+      },
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "zero_input",
+      "outcome": "rejected",
+      "digest": "CmBFn5CJ9mKzyaWvWNUPc65x69hfwNCKt8Eam1UKcq1V",
+      "checkpoint": 1489,
+      "replica_checkpoints": [
+        1489,
+        1489,
+        1489,
+        1489
+      ],
+      "status": {
+        "status": "failure",
+        "error": "MoveAbort(MoveLocation { module: ModuleId { address: 04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb, name: Identifier(\"market\") }, function: 3, instruction: 22, function_name: Some(\"output\") }, 2) in command 0"
+      },
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "rounds_to_zero",
+      "outcome": "rejected",
+      "digest": "HMau6A2TLRtRrdurYGXSiB8B9vZDonahBva77bqWPuVv",
+      "checkpoint": 1491,
+      "replica_checkpoints": [
+        1491,
+        1491,
+        1491,
+        1491
+      ],
+      "status": {
+        "status": "failure",
+        "error": "MoveAbort(MoveLocation { module: ModuleId { address: 04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb, name: Identifier(\"market\") }, function: 3, instruction: 59, function_name: Some(\"output\") }, 4) in command 0"
+      },
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "insufficient_x",
+      "outcome": "rejected",
+      "digest": "AgopwkXRgJ3KoJZzbKqyDw3mNBMmw5T67sx8sqKk4kCx",
+      "checkpoint": 1493,
+      "replica_checkpoints": [
+        1493,
+        1493,
+        1493,
+        1493
+      ],
+      "status": {
+        "status": "failure",
+        "error": "MoveAbort(MoveLocation { module: ModuleId { address: 04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb, name: Identifier(\"market\") }, function: 3, instruction: 29, function_name: Some(\"output\") }, 3) in command 0"
+      },
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "exact_minimum_y",
+      "outcome": "applied",
+      "digest": "GwE7WF63V1P1FbdVVZ3Tu5WWD72VRW7Dx7xvfiNkCetB",
+      "checkpoint": 1495,
+      "replica_checkpoints": [
+        1495,
+        1495,
+        1495,
+        1495
+      ],
+      "status": {
+        "status": "success"
+      },
+      "pool": [
+        1000050,
+        999951
+      ],
+      "position": [
+        39950,
+        49
+      ]
+    },
+    {
+      "label": "insufficient_y",
+      "outcome": "rejected",
+      "digest": "GftmR9hXGa2EKSdSpWN62TnhmPsaLbusMkwQWihGtGAd",
+      "checkpoint": 1497,
+      "replica_checkpoints": [
+        1497,
+        1497,
+        1497,
+        1497
+      ],
+      "status": {
+        "status": "failure",
+        "error": "MoveAbort(MoveLocation { module: ModuleId { address: 04fd5b6bdad1d4d52feaf3b73e0c103f195eb859e3c21056b4ca4aa662d054bb, name: Identifier(\"market\") }, function: 3, instruction: 29, function_name: Some(\"output\") }, 3) in command 0"
+      },
+      "pool": [
+        1000050,
+        999951
+      ],
+      "position": [
+        39950,
+        49
+      ]
+    },
+    {
+      "label": "second_forward_leg",
+      "outcome": "applied",
+      "digest": "CD2Cb6NnYRXAa8rx2FQJ2nNSiSKfsXqFhvJvdka28sdr",
+      "checkpoint": 1499,
+      "replica_checkpoints": [
+        1499,
+        1499,
+        1499,
+        1499
+      ],
+      "status": {
+        "status": "success"
+      },
+      "pool": [
+        1001100,
+        998903
+      ],
+      "position": [
+        38900,
+        1097
+      ]
+    },
+    {
+      "label": "second_reverse_leg",
+      "outcome": "applied",
+      "digest": "B279GX7eBSvLaQ4Jd1UL5UKuybsJAbqxAJ2upXqANuNP",
+      "checkpoint": 1501,
+      "replica_checkpoints": [
+        1501,
+        1501,
+        1501,
+        1501
+      ],
+      "status": {
+        "status": "success"
+      },
+      "pool": [
+        1000099,
+        999903
+      ],
+      "position": [
+        39901,
+        97
+      ]
+    }
+  ]
+}

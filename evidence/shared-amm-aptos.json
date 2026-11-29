@@ -1,0 +1,152 @@
+{
+  "chain": "Aptos",
+  "validators": 4,
+  "restart": "pass",
+  "package": "0xa550c18::market",
+  "rows": [
+    {
+      "label": "exact_minimum_x",
+      "outcome": "applied",
+      "version": 1544068,
+      "hash": "0x65a99aa81a494eb3e13bef6a8f8490272cdce7f51a326b4cf9839c4792c24f5b",
+      "root": "0x35d4d03ea1d16f2b8346a0bbbfe5199f10da572c7973dc8c9f6bb0ec9bf8c55a",
+      "vm_status": "Executed successfully",
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "above_quote",
+      "outcome": "rejected",
+      "version": 1544079,
+      "hash": "0x2506a0c7be37e4c5368ace4da9d6f6c7b8ba9758f6d4aa22ec671b3630757c59",
+      "root": "0x494707c46ead1e8bd94587b7158145d2f7ab3818c5351d3ddc5dc31aacc27113",
+      "vm_status": "Move abort in 0xa550c18::market: EMINIMUM(0x4): ",
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "zero_input",
+      "outcome": "rejected",
+      "version": 1544090,
+      "hash": "0xd9c127b17356b06437764237f097d9f30f4064f51a81dd13d0a2c823abd91708",
+      "root": "0x1dc14ea3d718f23fc3e92ce1ce08a696ba52643baf29dcbf073b248947439fa8",
+      "vm_status": "Move abort in 0xa550c18::market: EZERO(0x2): ",
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "rounds_to_zero",
+      "outcome": "rejected",
+      "version": 1544101,
+      "hash": "0x6408f5cb03954bb9ddcb484bb564ca91d6aecbbb5954042e0bb5a6f89755b560",
+      "root": "0xdf2e78b73b6b8fd3eb328fd1fc8d51fe81533a38a463a5fc731adf35adc94f8d",
+      "vm_status": "Move abort in 0xa550c18::market: EMINIMUM(0x4): ",
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "insufficient_x",
+      "outcome": "rejected",
+      "version": 1544112,
+      "hash": "0x4196baf47df8e8b8c30ffa135df4c4628a44e2ca078636e62b900b4e15dabe48",
+      "root": "0xb64362d855b6823f09414d5efcd5b39395db86e62d19271a02137bb87a35b685",
+      "vm_status": "Move abort in 0xa550c18::market: EBALANCE(0x3): ",
+      "pool": [
+        1000100,
+        999901
+      ],
+      "position": [
+        39900,
+        99
+      ]
+    },
+    {
+      "label": "exact_minimum_y",
+      "outcome": "applied",
+      "version": 1544123,
+      "hash": "0x42263bad71881fce059a47142f5d1e3bf9c74606253c0248e8a0eb7c8913b72f",
+      "root": "0x31d7b63485e5f74990c77c40d681c709f5eb923c378611aa14671919b9a6c908",
+      "vm_status": "Executed successfully",
+      "pool": [
+        1000050,
+        999951
+      ],
+      "position": [
+        39950,
+        49
+      ]
+    },
+    {
+      "label": "insufficient_y",
+      "outcome": "rejected",
+      "version": 1544134,
+      "hash": "0xe50a3b3bc691832fd718875fe39d5a705db2a86ede73188a1289320d1a5855f7",
+      "root": "0x06fde9dc3fc8bc3f81abe36a5a025ddafc0a9a8973ff9faa4f2ef88d6c238888",
+      "vm_status": "Move abort in 0xa550c18::market: EBALANCE(0x3): ",
+      "pool": [
+        1000050,
+        999951
+      ],
+      "position": [
+        39950,
+        49
+      ]
+    },
+    {
+      "label": "second_forward_leg",
+      "outcome": "applied",
+      "version": 1544145,
+      "hash": "0x2cb22cffd492962d11ebac6116894afde06b09fb4b93f67ea407533e2df11d65",
+      "root": "0x88b58a8ebff602ce0e243dea1b9ddf2284472eaf83c4999bb39c0f1bd775e068",
+      "vm_status": "Executed successfully",
+      "pool": [
+        1001100,
+        998903
+      ],
+      "position": [
+        38900,
+        1097
+      ]
+    },
+    {
+      "label": "second_reverse_leg",
+      "outcome": "applied",
+      "version": 1544156,
+      "hash": "0x2a1eeeb5fa55dab9106701060d055377795c4e82c4ef5bc03c46b5bcb04c51df",
+      "root": "0xbecfe7870cba4324f7bb83f571d9930d08754d0b8004583ac3ee1dd7bfb40fec",
+      "vm_status": "Executed successfully",
+      "pool": [
+        1000099,
+        999903
+      ],
+      "position": [
+        39901,
+        97
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[package]
+name = "StemComparisonAMM"
+edition = "2024"
+
+[dependencies]
+Sui = { local = "../sui-framework" }
+
+[addresses]
+shared_amm = "0x0"

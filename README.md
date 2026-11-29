@@ -56,6 +56,12 @@ I/O are still included in the service's cgroup totals.
 | Independent markets | Use 1, 4, 16, 64 and 256 identical pools. Match arrival distribution, operation mix and accounts or objects in use. |
 | Composed constraints | One matching multi-asset conservation, limit and authorization scenario. Include contract costs and equivalent rejection outcomes. |
 
+The shared-reserve AMM passed the same nine ordered actions across all
+three networks, including five committed rejections with unchanged
+reserves. The comparison uses this verified operation as the basis for
+the subsequent shared-pool load test.
+[AMM fixture, verification and run instructions](shared-amm/README.md)
+
 Record offered, actual sent, admitted, rejected and pending separately. Offer 1K, 2K, 4K, 6K, 8K, 12K and 20K transactions per second with 180-second measurement windows. Run 600-second confirmations around the sustainable boundary. Use at least three repeats per key point and vary chain order to expose host and SSD drift. Use the same counting window regardless of drain. Retain accepted transaction counts, queue drift, drain completion, rejection rate and transaction latency populations.
 
 Distinguish finalized transactions, executed success or failure, business operations, visibility on all replicas and persisted state after reopen. For Sui record PTB commands independently of transactions. For Aptos record full cluster results from Forge/Emitter independently of Block-STM execution-only tests. Collect p99 at 4K offers/s, confirmed throughput at 20K offers/s, CPU seconds per 10,000 verified transactions, peak RSS by replica, and physical disk writes per transaction. A shared NVMe requires run-isolated device counters or explicit attribution to the arm's cgroup. Record missing, pending or unverified observations alongside completed work.

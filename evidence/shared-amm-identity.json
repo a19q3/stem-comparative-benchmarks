@@ -1,0 +1,7 @@
+{
+  "cases_sha256": "145bc11842600b8c3bfb04c485cc3c44152882b7d2605b1a91783479d303f32a",
+  "move_bytecode_sha256": {
+    "aptos": "b3e68c724eece3369a6a5cb6d4c7c618d2d251da3786b687b2e11879f5b3f596",
+    "sui": "78510f51f9a8ffc42dde8024ef56dde26160bd468a0881b3bac13015ce72962f"
+  }
+}
