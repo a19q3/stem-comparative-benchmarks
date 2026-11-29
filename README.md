@@ -459,6 +459,22 @@ preflight found 1,510 successful transfers after drain, exactly matching
 the Emitter's 1,510 commits.
 [Pinned Emitter timing](https://github.com/aptos-labs/aptos-core/blob/d7852a260780ff32200e7557895a43fe9f9e5918/crates/transaction-emitter-lib/src/emitter/mod.rs#L1021-L1054)
 
+At the 2,000/s target over 180 seconds, the audited repeat counted
+355,743–360,060 successful payments inside the offer window. This is
+1,976–2,000/s in common ledger versions. All four nodes returned the same
+transaction hash and accumulator root at both end bounds and after
+drain. The drained 360,060 successful calls matched the Emitter's total.
+The Emitter measured 1,959.58/s using its own elapsed interval, with
+2.700 s p99 across 7,200 samples. The active resource samples averaged
+14.25 cgroup CPU cores over 177.60 s, with a memory peak of 23.20 GiB.
+An offline recount verified contiguous pages and reproduced all three
+counts from the archive. The SDK driver and ledger scan use the local
+validator API and leave independent finality signature verification open.
+[Audit and resource summary](evidence/aptos-audit-payments-2000-a1.json) ·
+[Ledger page count and digest trace](evidence/aptos-audit-payments-2000-a1-ledger-pages.jsonl.xz) ·
+[Visibility samples](evidence/aptos-audit-payments-2000-a1-active-ledger.jsonl.xz) ·
+[Official Emitter report](evidence/aptos-audit-payments-2000-a1-report.txt)
+
 At a 3,000/s target, another default-configuration run also ended at the
 24 GiB cgroup ceiling without complete Emitter results. In the final
 sample, the group held 25,545,744,384 anonymous bytes and 36,122,624

@@ -1,0 +1,2 @@
+Total stats: submitted: 360060, committed: 360060, expired: 0, failed submission: 0
+Average rate: committed: 1959.58 txn/s, latency: 881.13 ms, (p50: 900 ms, p70: 900, p90: 1200 ms, p99: 2700 ms), latency samples: 7200

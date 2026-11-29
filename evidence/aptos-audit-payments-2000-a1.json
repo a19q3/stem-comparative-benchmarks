@@ -1,0 +1,105 @@
+{
+  "validators": 4,
+  "ledger_versions_before": [
+    1544044,
+    1544044,
+    1544044,
+    1544044
+  ],
+  "ledger_versions_after": [
+    1925966,
+    1925966,
+    1925966,
+    1925966
+  ],
+  "seed_requested": null,
+  "offered_rate": 2000,
+  "seed_batch": null,
+  "resumed_offset": 0,
+  "node_restarts": 0,
+  "emitter_seconds": 180,
+  "seeded_accounts_before_driver": 1440000,
+  "shared_rocksdb_block_cache_mib": null,
+  "transactions_per_account_batch": 10,
+  "drain_seconds": 45,
+  "workload_statistics": {
+    "submitted": 360060,
+    "committed": 360060,
+    "expired": 0,
+    "failed_submission": 0,
+    "emitter_rates_and_latency": "committed: 1959.58 txn/s, latency: 881.13 ms, (p50: 900 ms, p70: 900, p90: 1200 ms, p99: 2700 ms), latency samples: 7200"
+  },
+  "ledger_audit": {
+    "start_wall_time_ns_lower": 1795912097000000000,
+    "start_wall_time_ns_upper": 1795912098000000000,
+    "end_wall_time_ns_lower": 1795912277000000000,
+    "end_wall_time_ns_upper": 1795912278000000000,
+    "configured_window_seconds": 180,
+    "lower_sample_lead_seconds": 0.012765745,
+    "upper_sample_lag_seconds": 0.989160409,
+    "final_ledger_version_lower": 1922006,
+    "final_ledger_version_upper": 1925546,
+    "common_counts_at_end_lower": {
+      "other_ledger_entries": 21344,
+      "payments_ok": 356618,
+      "start_second_payments_ok": 875
+    },
+    "common_counts_at_end_upper": {
+      "other_ledger_entries": 21442,
+      "payments_ok": 360060,
+      "start_second_payments_ok": 875
+    },
+    "successful_payments_per_second_lower": 1976.35,
+    "successful_payments_per_second_upper": 2000.3333333333333,
+    "common_version_after_drain": 1925966,
+    "common_counts_after_drain": {
+      "other_ledger_entries": 21862,
+      "payments_ok": 360060,
+      "start_second_payments_ok": 875
+    },
+    "ledger_boundary_commitments": {
+      "1922006": {
+        "transaction_hash": "0x645e0fc78d21eb1622439c426a8eeb2c4f4be0a2199ed8ff78ce766fca539dbe",
+        "accumulator_root_hash": "0xf9b818b7170ad4a91d40fa3871d662d3b0341b87ea4bab26b4019230630d223e"
+      },
+      "1925546": {
+        "transaction_hash": "0x6068ff68f3a6eca75a4176e0e74cf5ea9965420398479719b438c8e995bcd9a8",
+        "accumulator_root_hash": "0x78134ef8343430e328f7f74cddaa769c110d283016b745adc351a0ce68736a87"
+      },
+      "1925966": {
+        "transaction_hash": "0x3559fae4fb3e49f2bbc56f92ed5167b7face9c44917bee7134ecb4bf356604f2",
+        "accumulator_root_hash": "0x4a48247a03cf3f33cbd1eb743870d28799601f2813b7659ab9adba6a7ff0c1e2"
+      }
+    }
+  },
+  "resources_during_window": {
+    "samples": 177,
+    "sampled_interval_seconds": 177.600791599,
+    "cgroup_cpu_seconds": 2530.879756,
+    "cgroup_mean_cpu_cores": 14.250385559735593,
+    "cgroup_lifetime_memory_peak_at_last_active_sample": 24908087296,
+    "validator_rss_high_water_bytes": [
+      5648850944,
+      5659762688,
+      5656870912,
+      5636837376
+    ],
+    "cgroup_device_deltas": {
+      "259:0": {
+        "rbytes": 308789248,
+        "wbytes": 7914971136
+      },
+      "259:1": {
+        "rbytes": 1318146048,
+        "wbytes": 15016607744
+      }
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "cbba20fbfb8f24984c1dc96ee44d7a3f645eaa33887d8910d7355d030944be82",
+    "active-ledger.jsonl": "16598212310fbbf975ab9a356a037a5713c211de44fe41e444ad467e0818c88d",
+    "ledger-pages.jsonl": "a4cce7198381dcbf8ef2b5a3a1c7a6e3d03f86a4a656ec65753cc19c2458803d",
+    "drain.jsonl": "0d47e27ae71b84fc6b3560c6c92e316e9aa3f8c397f642d4cef565eb69754378",
+    "resources.jsonl": "7c629501d0a7a4c0d8765185268c1264732050dcb5d8bc0808bba7299c807d60"
+  }
+}
