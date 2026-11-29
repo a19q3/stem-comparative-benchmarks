@@ -1,5 +1,31 @@
 # Stem, Sui and Aptos on one host
 
+## First comparison on the fixed window
+
+The payment observations below count successful transactions visible on
+all four validators within a 180-second offer window. They use one
+workstation, four equal-weight validators per network and a 24 GiB
+limit per run. The Sui budget includes its read fullnode.
+
+| Configured offers/s | Stem | Sui | Aptos |
+| ---: | ---: | ---: | ---: |
+| 2,000 | 1,993.20 | 1,918.60–1,928.47 | 1,976.35–2,000.33 |
+| 4,000 | 3,986.76 | 2,293.37–2,315.82 | 24 GiB limit reached in two attempts |
+
+The configured offer rates describe each driver. At 4,000/s Stem issued
+720,000 requests, while Sui reached its 20,000 in-flight cap. The active
+working sets and native transaction shapes differ. Report these as
+observations on the pinned configurations and driver settings. Key
+points still need repetitions, a 600-second sustainability test and a
+matched shared-reserve AMM comparison. The separate one-counter Sui
+diagnostic used a 1,000/s target.
+[Stem 2K](evidence/stem-payments-2000-a1.json) ·
+[Sui 2K](evidence/sui-audit-payments-2000-a1.json) ·
+[Aptos 2K](evidence/aptos-audit-payments-2000-a1.json) ·
+[Stem 4K](evidence/stem-payments-4000-a1.json) ·
+[Sui 4K](evidence/sui-audit-payments-4000-a1.json) ·
+[Aptos 4K repeat](evidence/aptos-payments-4000-a2-oom.json)
+
 ## What the comparison measures
 
 Each arm runs four independent validator processes on the same Ryzen 9 7950X3D with equal voting power. Start from 1.44 million live application objects and state the exact shape, ownership and byte footprint for each chain. Use fresh copies of the same per-chain funded fixture across repeats. Commit data and keep the normal durable-write configuration. Record the genesis digest, all binary digests, runtime settings, and initial and final disk usage for each run.
@@ -123,6 +149,17 @@ and the full in-flight pool can prevent further dispatch.
 [Per-checkpoint count and digest trace](evidence/sui-audit-payments-4000-a1-checkpoints.jsonl.xz) ·
 [Visibility samples](evidence/sui-audit-payments-4000-a1-visibility.jsonl.xz) ·
 [Official driver report](evidence/sui-audit-payments-4000-a1-report.txt)
+
+The audited 2,000/s run counted 345,348–347,125 successful transfers
+in the 180-second window and 347,728 after drain. The official driver
+reported 347,321 successes, 1,929.46/s and 6.663 s response p99. Its
+sampled peak reached the 10,000-request limit, falling to 374 at the
+last driver sample. The prior funded run had 1,742.44 driver replies/s
+under the same nominal target. This repeat adds the common execution
+measurement and shows run-to-run variation at that target.
+[Audit and resource summary](evidence/sui-audit-payments-2000-a1.json) ·
+[Per-checkpoint count and digest trace](evidence/sui-audit-payments-2000-a1-checkpoints.jsonl.xz) ·
+[Earlier driver result](evidence/sui-payments-funded-2000-a1.json)
 
 At the same nominal target, Stem's external driver offered 720,000
 independent payments and independently replayed 717,616 common
@@ -468,7 +505,7 @@ The Emitter measured 1,959.58/s using its own elapsed interval, with
 2.700 s p99 across 7,200 samples. The active resource samples averaged
 14.25 cgroup CPU cores over 177.60 s, with a memory peak of 23.20 GiB.
 An offline recount verified contiguous pages and reproduced all three
-counts from the archive. The SDK driver and ledger scan use the local
+counts from the archive. The Emitter and ledger scan use the local
 validator API and leave independent finality signature verification open.
 [Audit and resource summary](evidence/aptos-audit-payments-2000-a1.json) ·
 [Ledger page count and digest trace](evidence/aptos-audit-payments-2000-a1-ledger-pages.jsonl.xz) ·

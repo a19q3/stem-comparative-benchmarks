@@ -4,7 +4,11 @@
     "commit": "a960b6d8340c80073e30f8b1be0c738b3e64349b",
     "cargo_features": [
       "native-v1-profile"
-    ]
+    ],
+    "binary_sha256": {
+      "native": "5e6f108362328de17fa3e52a4927c18fd6fcba6441f383aca58a0ae529febc0e",
+      "harness": "e98779ec0b9db70a86392e6e68a348b0450f9040d6a9cf59cbf7d74e94c498a6"
+    }
   },
   "sui": {
     "repository": "https://github.com/MystenLabs/sui.git",
@@ -17,7 +21,12 @@
       "browser_download_url": "https://github.com/MystenLabs/sui/releases/download/mainnet-v1.84.2/sui-mainnet-v1.84.2-ubuntu-x86_64.tgz"
     },
     "stress_url": "https://releases.sui.io/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/stress",
-    "stress_digest": "sha256:c28ef142a44dc5728cd2260bf3a3bac93a934612818925f1087f9efaac1b6b2c"
+    "stress_digest": "sha256:c28ef142a44dc5728cd2260bf3a3bac93a934612818925f1087f9efaac1b6b2c",
+    "binary_sha256": {
+      "sui-node": "14e5e1ff39c58f1402dab5a5be495dfb285b27d93b673c7e243ac55f139f9cdb",
+      "sui": "e46531e1a50f63b7cdf36fd0c4bd226bb0c3a2d802a01fdf33db6d86f3b6a3f7",
+      "stress": "c28ef142a44dc5728cd2260bf3a3bac93a934612818925f1087f9efaac1b6b2c"
+    }
   },
   "aptos": {
     "repository": "https://github.com/aptos-labs/aptos-core.git",
@@ -28,6 +37,11 @@
       "digest": "sha256:d9412aa05ce6e802c3b713d229aa38589d65a129a69913d93d1ca362fed52164",
       "size": 471190123,
       "browser_download_url": "https://github.com/aptos-labs/aptos-core/releases/download/aptos-node-v1.50.1/aptos-node-performance-ubuntu-24.04.tgz"
+    },
+    "binary_sha256": {
+      "aptos-node": "4cbf3cf88680a8486d1229728abe732f53a19ec5d119a3e7ee998db95ea5449c",
+      "forge": "0fe9817c9d7de24095f3edc523d1108ea76064f9fce1bc0781fd6b91dde5025d",
+      "aptos-transaction-emitter": "cb192fb79326f9ed156c254a4eebb1ed5382d7998ca59ec9f038c4d0bc106807"
     }
   }
 }
