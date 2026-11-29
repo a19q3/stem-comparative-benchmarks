@@ -102,8 +102,16 @@ def percentiles(samples):
 def audit(chain, config, driver, samples, initial, observed, scan):
     arrivals = driver["rows"]
     planned = config["rate"] * config["seconds"]
-    if len(arrivals) != planned or any(row["ordinal"] != ordinal for ordinal, row in enumerate(arrivals)):
+    if len(arrivals) != planned or any(
+        row["ordinal"] != ordinal or row["slot"] != ordinal % config["positions"] or
+        row["planned_us"] != ordinal * 1_000_000 // config["rate"] for ordinal, row in enumerate(arrivals)
+    ):
         raise ValueError("driver trace does not cover the offer plan")
+    offer_us = config["seconds"] * 1_000_000
+    if driver["end_wall_us"] - driver["start_wall_us"] != offer_us or any(
+        not 0 <= row["dispatched_us"] < offer_us for row in arrivals if "dispatched_us" in row
+    ):
+        raise ValueError("driver dispatched outside its declared offer window")
     cohort = {row["digest"]: row for row in arrivals if "dispatched_us" in row}
     if len(cohort) != sum("dispatched_us" in row for row in arrivals):
         raise ValueError("duplicate transaction digest in the driver trace")
@@ -123,9 +131,13 @@ def audit(chain, config, driver, samples, initial, observed, scan):
     def counts(height):
         return dict(Counter(row["outcome"] for row in seen.values() if row["watermark"] <= height))
 
-    checkpoints = [min(sample["replicas"]) for sample in samples]
-    if checkpoints != sorted(checkpoints):
+    if any(len(sample["replicas"]) != 4 for sample in samples) or any(
+        current["start_ns"] < last["end_ns"] or
+        any(after < before for after, before in zip(current["replicas"], last["replicas"]))
+        for current, last in zip(samples[1:], samples)
+    ):
         raise ValueError("replica watermarks regressed during the trial")
+    checkpoints = [min(sample["replicas"]) for sample in samples]
 
     def lifetime(row):
         common = samples[bisect_left(checkpoints, row["watermark"])]["end_ns"] // 1000 - driver["start_wall_us"]

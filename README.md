@@ -58,8 +58,9 @@ I/O are still included in the service's cgroup totals.
 
 The shared-reserve AMM passed the same nine ordered actions across all
 three networks, including five committed rejections with unchanged
-reserves. The first paced trial uses those same swap semantics with 32
-funded positions and one shared reserve pool.
+reserves. The paced single-pool trials use those same swap semantics
+at 100 and 250 scheduled swaps/s. The 250/s trial uses 128 funded
+positions and measures actual dispatch and common executions separately.
 [AMM conformance](shared-amm/README.md) · [Paced AMM load](shared-amm/LOAD.md)
 
 Record offered, actual sent, admitted, rejected and pending separately. Offer 1K, 2K, 4K, 6K, 8K, 12K and 20K transactions per second with 180-second measurement windows. Run 600-second confirmations around the sustainable boundary. Use at least three repeats per key point and vary chain order to expose host and SSD drift. Use the same counting window regardless of drain. Retain accepted transaction counts, queue drift, drain completion, rejection rate and transaction latency populations.

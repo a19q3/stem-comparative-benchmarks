@@ -16,19 +16,37 @@ def drive(args, config, certify, configs):
     def sample():
         return [last_checkpoint(item) for item in configs]
 
-    _, initial, driver, rows = measure(args, config, args.sui_driver, funded, sample)
+    setup, initial, driver, rows = measure(args, config, args.sui_driver, funded, sample)
     settings = args.work / "driver-config.json"
     subprocess.run(["taskset", "-c", DRIVER_CPUS, "node", args.sui_driver, "state", settings],
                    timeout=20, check=True)
     observed = json.loads((args.work / "reserve-read.json").read_text())
 
     def ledger(cohort, start, final):
-        return scan(config, cohort, start, final, args.work / "ledger.jsonl")
+        return scan(config, setup, cohort, start, final, args.work / "ledger.jsonl")
 
     return audit("Sui", config, driver, rows, initial, observed, ledger)
 
 
-def scan(config, cohort, initial, final, trace_path):
+def verify_swap(ptb, config, position):
+    if len(ptb.commands) != 1 or not ptb.commands[0].HasField("move_call"):
+        raise ValueError("swap must contain one Move call")
+    call = ptb.commands[0].move_call
+    if (call.module, call.function) != ("market", "swap") or int(call.package, 16) != int(config["package"], 16):
+        raise ValueError("signed cohort contains a different Move call")
+    if len(call.arguments) != 5 or any(arg.kind != arg.INPUT or not arg.HasField("input") or
+                                       arg.input >= len(ptb.inputs) for arg in call.arguments):
+        raise ValueError("swap arguments must refer to five transaction inputs")
+    pool, trader, direction, amount, minimum = (ptb.inputs[arg.input] for arg in call.arguments)
+    if (pool.kind != pool.SHARED or not pool.mutable or int(pool.object_id, 16) != int(config["pool"], 16) or
+            trader.kind != trader.IMMUTABLE_OR_OWNED or int(trader.object_id, 16) != int(position, 16) or
+            any(value.kind != value.PURE for value in (direction, amount, minimum)) or
+            (direction.pure, amount.pure, minimum.pure) != (
+                b"\0", config["amount"].to_bytes(8, "little"), config["minimum"].to_bytes(8, "little"))):
+        raise ValueError("ledger transaction differs from the expected signed swap")
+
+
+def scan(config, setup, cohort, initial, final, trace_path):
     seen = {}
     with checkpoint_client("127.0.0.1:9000") as (request, fetch), trace_path.open("x") as trace:
         prior = None
@@ -51,16 +69,14 @@ def scan(config, cohort, initial, final, trace_path):
                         continue
                     if digest in seen:
                         raise ValueError("a signed swap appears twice on the ledger")
-                    commands = transaction.transaction.kind.programmable_transaction.commands
-                    if (len(commands) != 1 or not commands[0].HasField("move_call") or
-                        (commands[0].move_call.module, commands[0].move_call.function) != ("market", "swap") or
-                        int(commands[0].move_call.package, 16) != int(config["package"], 16)):
-                        raise ValueError("signed cohort contains a different Move call")
+                    slot = cohort[digest]["slot"]
+                    verify_swap(transaction.transaction.kind.programmable_transaction, config,
+                                setup["positions"][slot]["objectId"])
                     status = transaction.effects.status
                     if not status.HasField("success"):
                         raise ValueError("swap receipt is missing its execution status")
                     row = {"watermark": index, "outcome": "applied" if status.success else "rejected",
-                           "slot": cohort[digest]["slot"], "digest": digest}
+                           "slot": slot, "digest": digest}
                     seen[digest] = row
                     trace.write(json.dumps(row) + "\n")
             prior = summary

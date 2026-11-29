@@ -24,7 +24,9 @@ def main():
     if (archive["exit"] or report["mode"] != "hotspot_amm" or load["replicas"] != 4 or
             audit["market_active"] != 1 or report["observation_errors"]):
         raise ValueError("expected a successful four-validator single-pool load archive")
-    positions = load["senders"]
+    # The fixture registers the measured pool and a spare position beside
+    # the funded trading positions. The pacing sender count is independent.
+    positions = audit["registered_heads"] - 2
     trace = {field: report[field] for field in (
         "blocks", "deliveries", "driver_clock", "agreed_height", "header", "finality",
         "network", "load", "limits", "observation_errors",

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -153,7 +154,8 @@ def sui_trial(args, cases, data):
 
             config = {"output": str(args.work), "pool": pool, "inventory": inventory, "package": package_id,
                       "owner": owner, "keystore": str(fixture / "benchmark.keystore"), "gas": payer,
-                      "positions": 32, "amount": 10, "minimum": 1, "rate": args.rate, "seconds": args.seconds}
+                      "positions": args.positions, "amount": 10, "minimum": 1,
+                      "rate": args.rate, "seconds": args.seconds}
             return drive(args, config, lambda result: certify(configs, result), configs)
         opened, _, _ = certify(configs, call(package_id, "open_position", inventory, owner))
         position = object_id(opened, "Position")
@@ -296,26 +298,36 @@ def main():
     parser.add_argument("--aptos-observer", choices=("sdk", "ledger", "rest-ledger"), default="sdk")
     parser.add_argument("--aptos-position-window", type=int, choices=(1, 2), default=1)
     parser.add_argument("--rate", type=int, default=100, help="scheduled swaps per second")
+    parser.add_argument("--positions", type=int, default=32, help="funded positions in the paced cohort")
     parser.add_argument("--seconds", type=int, default=180, help="fixed offer window in seconds")
     parser.add_argument("--drain", type=int, default=45, help="observe for this long after the offer")
     parser.add_argument("--work", type=Path, required=True)
     args = parser.parse_args()
     args.framework = args.framework.resolve(strict=True)
     args.work = args.work.resolve()
-    args.work.mkdir(mode=0o700)
     if args.chain == "aptos" and args.aptos_cli is None:
         parser.error("the Aptos arm needs --aptos-cli")
     if (args.sui_driver and args.chain != "sui") or (args.aptos_driver and args.chain != "aptos"):
         parser.error("the load driver must match the selected chain")
     load = args.sui_driver or args.aptos_driver
+    if load and not 1 <= args.positions <= 256:
+        parser.error("the load arm requires 1 to 256 funded positions")
     if load and (min(args.rate, args.seconds, args.drain) < 1 or args.rate * args.seconds > 100_000):
         parser.error("the load arm requires a positive bounded offer and drain")
+    if load and args.rate * args.seconds > args.positions * 4000:
+        parser.error("the round-robin cohort exceeds its funding of 4,000 swaps per position")
+    args.work.mkdir(mode=0o700)
     cases = json.loads((STUDY / "cases.json").read_text())
     trial = sui_trial if args.chain == "sui" else aptos_trial
     with TemporaryDirectory(prefix="stores-", dir=args.work) as directory:
         observation = trial(args, cases, Path(directory))
     if not load:
         verify(cases, observation)
+    else:
+        source = args.work / "market/sources/market.move"
+        bytecode, = (args.work / "market/build").glob("*/bytecode_modules/market.mv")
+        observation["identity"] = {"market_source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                                   "market_bytecode_sha256": hashlib.sha256(bytecode.read_bytes()).hexdigest()}
     (args.work / "observation.json").write_text(json.dumps(observation, indent=2) + "\n")
 
 

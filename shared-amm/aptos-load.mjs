@@ -109,17 +109,21 @@ async function observeLedger(fresh) {
 
 const traders = Array.from({ length: config.positions }, () => Account.generate());
 const addresses = traders.map((account) => account.accountAddress.toString());
-const funding = await execute(await prepare(root, {
-	function: '0x1::aptos_account::batch_transfer',
-	functionArguments: [addresses, traders.map(() => 100_000_000)],
-}, undefined, 200_000));
-if (!funding.success) throw new Error(`funding failed: ${funding.vm_status}`);
-
-const setup = await Promise.all(traders.map(async (account) => {
-	const registration = await execute(await prepare(account, { function: `${module}::open_position` }));
-	if (!registration.success) throw new Error(`position registration failed: ${registration.vm_status}`);
-	return registration;
-}));
+const setup = [];
+for (let first = 0; first < traders.length; first += 32) {
+	const group = traders.slice(first, first + 32);
+	const funding = await execute(await prepare(root, {
+		function: '0x1::aptos_account::batch_transfer',
+		functionArguments: [addresses.slice(first, first + group.length), group.map(() => 100_000_000)],
+	}, undefined, 200_000));
+	if (!funding.success) throw new Error(`funding failed: ${funding.vm_status}`);
+	const receipts = await Promise.all(group.map(async (account) => {
+		const registration = await execute(await prepare(account, { function: `${module}::open_position` }));
+		if (!registration.success) throw new Error(`position registration failed: ${registration.vm_status}`);
+		return registration;
+	}));
+	setup.push(...receipts);
+}
 const initial = Math.max(...setup.map(({ version }) => Number(version)));
 const observer = config.response_mode === 'sdk'
 	? null

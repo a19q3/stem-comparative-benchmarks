@@ -22,7 +22,7 @@ module shared_amm::market {
 
     fun init_module(publisher: &signer) {
         move_to(publisher, Pool { x: 1000000, y: 1000000 });
-        move_to(publisher, Inventory { positions_left: 32 });
+        move_to(publisher, Inventory { positions_left: 256 });
     }
 
     public entry fun open_position(trader: &signer) acquires Inventory {

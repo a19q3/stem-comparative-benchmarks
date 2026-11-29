@@ -6,7 +6,7 @@ index ea626c1..41774ea 100644
 -            1000,
 +            super::lineage_load::command_expiration(),
 diff --git a/tests/native_store/lineage_load.rs b/tests/native_store/lineage_load.rs
-index 9f8f749..9fe0e9f 100644
+index 9f8f749..ca1c332 100644
 --- a/tests/native_store/lineage_load.rs
 +++ b/tests/native_store/lineage_load.rs
 @@ -29,0 +30,8 @@ const POOL_INVENTORY: u128 = 1_000_000;
@@ -18,6 +18,16 @@ index 9f8f749..9fe0e9f 100644
 +    }
 +}
 +
+@@ -264 +272,8 @@ impl Workload {
+-        let traders = TRADERS.max(pools);
++        let traders = if let Some(value) = std::env::var_os("STEM_AMM_POSITIONS") {
++            ensure!(mode == Mode::HotspotAmm && pools == 1);
++            let count: usize = value.to_str().context("AMM position count")?.parse()?;
++            ensure!((1..=256).contains(&count), "invalid STEM_AMM_POSITIONS");
++            count
++        } else {
++            TRADERS.max(pools)
++        };
 diff --git a/tests/native_store/storage_load.rs b/tests/native_store/storage_load.rs
 index 741a7d1..cd90ce9 100644
 --- a/tests/native_store/storage_load.rs

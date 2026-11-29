@@ -196,3 +196,60 @@ The Move runners keep the signed cohort and visibility trace in memory
 during reconciliation. This version accepts at most 100,000 planned
 arrivals per arm. Longer high-rate runs require a bounded streaming
 archive before using the common saturation sweep.
+
+## Scaling the funded cohort
+
+The 250/s trial uses 128 trading positions and retains the same
+one-pool inventory, fixed order amount, fee, network resource budgets,
+180-second offer and 45-second drain. Each position starts with 40,000 X.
+Sui funds successive PTBs with up to 32 new positions and gas coins,
+using the inventory and payer references from the previous effects.
+Aptos funds and registers up to 32 accounts at a time and allows two
+outstanding signed sequences per account. The independent ledger scan
+checks the selected position, swap direction, amount and minimum in
+both Move arms. Timing starts after all four validators report execution
+through position setup.
+
+Add `--positions 128 --rate 250` to the Move commands above. For Stem use
+`STEM_AMM_POSITIONS=128` and `--rate 250` with the updated harness patch.
+Stem's pacing uses 32 sender workers, independent of the position count.
+The fixed physical workload arms run serially. The new Move fixtures
+allow up to 256 positions. The 100/s archive pins use the previous
+32-position Move sources at commit `4688c026e732ba7af6f0700ef919fb98e02cd46c`.
+
+### Fixed 250/s window
+
+| Arm | Issued in 180 s | Common successful swaps at deadline | Common swaps/s in the window | Common successful swaps after drain |
+| --- | ---: | ---: | ---: | ---: |
+| Stem | 45,000 | 44,893 | 249.41 | 45,000 |
+| Sui | 45,000 | 44,837–45,000 | 249.09–250.00 | 45,000 |
+| Aptos, two-sequence SDK observer | 44,776 | 44,555–44,776 | 247.53–248.76 | 44,776 |
+
+All issued swaps applied. Aptos skipped 224 scheduled arrivals when its
+in-flight window reached capacity, yielding a 0.50% realized offer gap
+relative to Stem and Sui. The two full-offer arms closed the pool at
+1,450,000 X and 708,755 Y. The Aptos pool closed at 1,447,760 X and
+709,651 Y for its smaller cohort. The independent accounting checks
+reproduced all ending pool reserves. Stem verified native finality and
+replayed from genesis to height 1,870 in 112.09 seconds.
+[Stem archive](../evidence/amm-load-stem-250-a1.json) ·
+[Sui archive](../evidence/amm-load-sui-250-a1.json) ·
+[Aptos archive](../evidence/amm-load-aptos-250-a1.json)
+
+| Arm | Validator CPU seconds per 10,000 common swaps | Four-validator sampled peak RSS, GiB | 60/120/180 s pending upper bounds |
+| --- | ---: | ---: | --- |
+| Stem | 60.55 | 6.16 | 89 / 109 / 107 |
+| Sui | 57.08 | 4.28 | 105 / 139 / 163 |
+| Aptos | 453.38 | 8.55 | 377 / 440 / 221 |
+
+CPU uses the conservative deadline count and excludes auxiliary read
+nodes and driver processes. Stem's common confirmation p99 was 658 ms. The
+Sui and Aptos driver reply p99s were 213 and 969 ms, respectively.
+Those reply clocks end at the queried service. Their four-replica
+visibility bounds are recorded separately in the archives.
+
+The window establishes near-matched offer and full completion at this
+configuration. The observed difference in offer and the one-second Move
+visibility intervals bound comparisons at this rate. The Move bytecode
+and source hashes identify the expanded funding fixtures. Capacity and
+tail behavior at higher rates still require repeated windows.

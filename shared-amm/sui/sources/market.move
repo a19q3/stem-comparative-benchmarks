@@ -30,7 +30,7 @@ fun init(ctx: &mut TxContext) {
     let pool_id = object::id(&pool);
     transfer::share_object(pool);
     transfer::transfer(
-        Inventory { id: object::new(ctx), pool: pool_id, positions_left: 32 },
+        Inventory { id: object::new(ctx), pool: pool_id, positions_left: 256 },
         ctx.sender(),
     );
 }

@@ -16,8 +16,8 @@ function objectRef(object) {
 }
 
 function changedRef(object) {
-	if (object.outputState !== 'ObjectWrite' || !object.outputVersion || !object.outputDigest) {
-		throw new Error(`missing updated reference for ${object.objectId}`);
+	if (object?.outputState !== 'ObjectWrite' || !object.outputVersion || !object.outputDigest) {
+		throw new Error(`missing updated reference for ${object?.objectId ?? 'expected object'}`);
 	}
 	return { objectId: object.objectId, version: object.outputVersion, digest: object.outputDigest };
 }
@@ -55,32 +55,43 @@ async function provision(config, signer, price) {
 	const [pool, inventory, gas] = await requiredObjects([config.pool, config.inventory, config.gas]);
 	const shared = pool.owner.Shared;
 	if (!shared?.initialSharedVersion) throw new Error('benchmark pool is not a shared object');
-	const setup = transaction(config.owner, objectRef(gas), price, 1_000_000_000n);
-	const inventoryInput = setup.objectRef(objectRef(inventory));
-	const owner = setup.pure.address(config.owner);
-	for (let index = 0; index < config.positions; index += 1) {
-		setup.moveCall({ target: `${config.package}::market::open_position`, arguments: [inventoryInput, owner] });
-	}
-	const funds = Array.from({ length: config.positions }, () => setup.pure.u64(100_000_000_000n));
-	const split = setup.splitCoins(setup.gas, funds);
-	setup.transferObjects(funds.map((_, index) => split[index]), owner);
-	const result = await client.signAndExecuteTransaction({
-		transaction: setup, signer, include: { effects: true, objectTypes: true }, signal: AbortSignal.timeout(30_000),
-	});
-	if (result.$kind !== 'Transaction') throw new Error('funding transaction did not apply');
-	const receipt = result.Transaction;
-	const created = receipt.effects.changedObjects.filter((object) => object.idOperation === 'Created');
-	const positions = created.filter(({ objectId }) => receipt.objectTypes[objectId]?.endsWith('::market::Position'));
-	const coins = created.filter(({ objectId }) => receipt.objectTypes[objectId]?.includes('::coin::Coin<'));
-	if (positions.length !== config.positions || coins.length !== config.positions) {
-		throw new Error(`funding created ${positions.length} positions and ${coins.length} gas coins`);
-	}
-	return {
-		digest: receipt.digest,
+	const funded = {
 		pool: { objectId: pool.objectId, initialSharedVersion: shared.initialSharedVersion, mutable: true },
-		positions: positions.map(changedRef),
-		gas: coins.map(changedRef),
+		positions: [],
+		gas: [],
 	};
+	let gasRef = objectRef(gas);
+	let inventoryRef = objectRef(inventory);
+	while (funded.positions.length < config.positions) {
+		const count = Math.min(32, config.positions - funded.positions.length);
+		const setup = transaction(config.owner, gasRef, price, 1_000_000_000n);
+		const inventoryInput = setup.objectRef(inventoryRef);
+		const owner = setup.pure.address(config.owner);
+		for (let index = 0; index < count; index += 1) {
+			setup.moveCall({ target: `${config.package}::market::open_position`, arguments: [inventoryInput, owner] });
+		}
+		const funds = Array.from({ length: count }, () => setup.pure.u64(100_000_000_000n));
+		const split = setup.splitCoins(setup.gas, funds);
+		setup.transferObjects(funds.map((_, index) => split[index]), owner);
+		const result = await client.signAndExecuteTransaction({
+			transaction: setup, signer, include: { effects: true, objectTypes: true }, signal: AbortSignal.timeout(30_000),
+		});
+		if (result.$kind !== 'Transaction') throw new Error('funding transaction did not apply');
+		const receipt = result.Transaction;
+		const changes = receipt.effects.changedObjects;
+		const created = changes.filter((object) => object.idOperation === 'Created');
+		const positions = created.filter(({ objectId }) => receipt.objectTypes[objectId]?.endsWith('::market::Position'));
+		const coins = created.filter(({ objectId }) => receipt.objectTypes[objectId]?.includes('::coin::Coin<'));
+		if (positions.length !== count || coins.length !== count) {
+			throw new Error(`funding created ${positions.length} positions and ${coins.length} gas coins`);
+		}
+		gasRef = changedRef(changes.find(({ objectId }) => objectId === gasRef.objectId));
+		inventoryRef = changedRef(changes.find(({ objectId }) => objectId === inventoryRef.objectId));
+		funded.digest = receipt.digest;
+		funded.positions.push(...positions.map(changedRef));
+		funded.gas.push(...coins.map(changedRef));
+	}
+	return funded;
 }
 
 async function drive(config, signer, price, setup) {
@@ -123,7 +134,11 @@ if (mode === 'drive') {
 	await save(config.output, 'driver.json', await drive(config, signer, price, setup));
 } else if (mode === 'state') {
 	const setup = JSON.parse(await readFile(join(config.output, 'setup.json'), 'utf8'));
-	const objects = await requiredObjects([setup.pool.objectId, ...setup.positions.map(({ objectId }) => objectId)], { json: true });
+	const ids = [setup.pool.objectId, ...setup.positions.map(({ objectId }) => objectId)];
+	const objects = [];
+	for (let first = 0; first < ids.length; first += 32) {
+		objects.push(...await requiredObjects(ids.slice(first, first + 32), { json: true }));
+	}
 	const [pool, ...positions] = objects.map(({ json }) => [Number(json.x), Number(json.y)]);
 	await save(config.output, 'reserve-read.json', { pool, positions });
 } else {

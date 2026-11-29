@@ -11,7 +11,7 @@ from sui_seed import ready
 def drive(args, module, publisher, key_file, validators, ledger, fetch, pair):
     target = validators[0]
     config = {"output": str(args.work), "module": module, "publisher": publisher,
-              "key_file": str(key_file), "fullnode": target + "/v1", "positions": 32,
+              "key_file": str(key_file), "fullnode": target + "/v1", "positions": args.positions,
               "amount": 10, "minimum": 1, "rate": args.rate, "seconds": args.seconds,
               "response_mode": args.aptos_observer, "position_window": args.aptos_position_window}
 
