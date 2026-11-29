@@ -54,6 +54,108 @@ The current research manifest pins the Stem Native V1 source and official upstre
 
 Sui's four-validator small-state transfer and shared-counter runs exercised checkpoint visibility and one validator's disk reopen. Aptos's released node first served local REST and later committed the small four-validator transfer fixture below. Earlier smoke artifacts are unavailable. These observations establish no matched performance point. The Sui fixture now has 1.44 million created coins. The large-state transfer trials below provide initial observations. Matched common-finality measurements are still in progress.
 
+## Audit Sui all-validator execution
+
+Use `--checkpoint-audit` with a Python environment containing `grpcio==1.81.0`,
+`grpcio-reflection==1.81.0` and `protobuf==6.33.6`. The audit needs the
+cloned fixture's private read fullnode. The workload and drain run first.
+Then the audit reads each checkpoint through the minimum executed height
+of the four validators. It checks summary linkage, the total transaction
+count and the ordered transaction digests against checkpoint contents.
+The recorded cohort counts separate successful single-object transfer
+PTBs, failed operations, other PTBs and system transactions. A separate
+digest covers the successful operation IDs in each checkpoint.
+[Pinned ledger RPC implementation](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-rpc-api/src/grpc/v2/ledger_service/get_checkpoint.rs)
+
+```sh
+systemd-run --user --wait --unit=sui-payment-audit \
+  -p MemoryMax=24G -p MemorySwapMax=0 -p IOAccounting=yes -p LimitNOFILE=65536 \
+  unshare --user --map-root-user --net -- sh -eu -c '
+    ip link set lo up
+    sysctl -q -w net.ipv4.ip_local_port_range="49152 65535"
+    exec "$1" sui-payments.py --seed runs/sui-state-funded-1440000 \
+      --out runs/sui-audit-4000-a1 --offer 4000 --seconds 180 --drain 45 \
+      --transfer-accounts 2 --checkpoint-audit
+  ' sh /absolute/path/to/audit-env/bin/python
+```
+
+The counting window starts with the pinned driver's `Starting benchmark!`
+event. Filter out checkpoints timestamped before it. Bracket the exact
+offer deadline with the last complete sample taken before it and the
+first sample started after it. The two minimum execution watermarks give
+lower and upper bounds over the same 180 seconds. Count the post-drain
+cohort on its own. The driver report still supplies response percentiles.
+The local collector trusts the RPC node's certified checkpoint view and
+each validator's execution watermark. It verifies checkpoint contents
+against the RPC view and leaves independent committee signature
+verification and a per-payment clock for future runs.
+[Pinned driver clock](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/drivers/bench_driver.rs#L245-L250)
+
+For a contention diagnostic, replace `--transfer-accounts 2` with
+`--shared-counter --shared-counter-source /absolute/path/to/sui-source`
+and choose a fresh output directory. Extract `examples/move/basics`,
+`crates/sui-framework/packages/sui-framework` and
+`crates/sui-framework/packages/move-stdlib` from the pinned Sui source.
+The released stress binary compiles Basics from a build-time path. The
+runner uses Bubblewrap to present a writable per-run copy at `/sui`
+inside the test namespace. Keep the runner, binaries and seed under
+`/home` for this launch. The audit
+requires exactly one mutable shared object for the benchmark's
+`counter::increment` calls. Record successful increments and failed
+execution separately. An AMM comparison requires matching reserves, swap
+and fee rules, and outcome checks on all three chains.
+[Pinned shared-counter workload](https://github.com/MystenLabs/sui/blob/fdbc1e0e2ed8626677abc33ce00afa1f23cdfe98/crates/sui-benchmark/src/workloads/shared_counter.rs)
+
+### First audited transfer result
+
+At the 4,000/s configured target, the 180-second offer window ended with
+412,807–416,848 successful transfer PTBs executed by all four Sui
+validators. The execution watermark was between checkpoints 2284 and
+2289, with sample endpoints 0.338 s before and 0.662 s after the timer.
+This bounds common execution at 2,293–2,316 successful transfers/s.
+After the 45-second drain all four executed through checkpoint 2506,
+which included 434,420 successful transfer PTBs in the scanned cohort.
+The official report counted 398,892 replies at 2,216.04/s and p99 of
+13.583 s. The driver reached its 20,000-request in-flight limit. Keep
+the two counts distinct. The configured target is a scheduler setting
+and the full in-flight pool can prevent further dispatch.
+[Audit and resource summary](evidence/sui-audit-payments-4000-a1.json) ·
+[Per-checkpoint count and digest trace](evidence/sui-audit-payments-4000-a1-checkpoints.jsonl.xz) ·
+[Visibility samples](evidence/sui-audit-payments-4000-a1-visibility.jsonl.xz) ·
+[Official driver report](evidence/sui-audit-payments-4000-a1-report.txt)
+
+At the same nominal target, Stem's external driver offered 720,000
+independent payments and independently replayed 717,616 common
+confirmations within 180 seconds (3,986.76/s). Aptos's four-validator
+configuration hit the 24 GiB cgroup limit twice at the 4,000/s setting.
+These runs share the host and resource budget. The active read/write
+sets, actual injection behavior and finality proof coverage differ,
+which limits inference about the underlying protocol's capacity.
+[Stem run](evidence/stem-payments-4000-a1.json) ·
+[Aptos attempts](evidence/aptos-payments-4000-a1-oom.json) and
+[repeat](evidence/aptos-payments-4000-a2-oom.json)
+
+### First audited single-counter result
+
+With the same funded fixture and a 1,000/s target, all four validators
+executed 178,931–179,999 successful increments inside the 180-second
+offer window (994–1,000/s), all against one mutable shared object. The
+drained count was 179,999 with zero failed counter executions. The
+driver reported 179,832 successes and 222 ms response p99. The sampled
+in-flight peak was 217 of the 5,000 configured slots. This establishes
+the one-counter diagnostic at that offer. The single target leaves the
+contention saturation point and reserve-bearing swaps open.
+[Audit and resource summary](evidence/sui-audit-single-counter-1000-a1.json) ·
+[Per-checkpoint count and digest trace](evidence/sui-audit-single-counter-1000-a1-checkpoints.jsonl.xz) ·
+[Official driver report](evidence/sui-audit-single-counter-1000-a1-report.txt)
+
+The first driver launch failed during setup because the released binary
+expected compiler inputs at `/sui`. A read-only home also prevented the
+Move compiler from opening its cache lock. Supplying the pinned Move
+sources and a per-process writable `MOVE_HOME` held the local network
+and measured workload constant. These setup failures yielded no
+timed observations.
+
 ## Populate the Sui fixture
 
 Run from the research repository on the matched host. Both archive downloads
@@ -341,6 +443,21 @@ this release configuration and workload.
 [2,000/s drain trace](evidence/aptos-payments-2000-a1-drain.jsonl.xz) ·
 [First 4,000/s memory failure](evidence/aptos-payments-4000-a1-oom.json) ·
 [4,000/s repeat](evidence/aptos-payments-4000-a2-oom.json)
+
+### Audit Aptos all-validator execution
+
+Add `--ledger-audit` to the funded payment command under the same 24 GiB
+scope. It samples the four committed ledger versions during the driver
+and drain. The pinned Emitter prints its start with whole-second
+precision. The analysis accounts for that one-second uncertainty by
+bracketing both possible ends of the window and excluding the uncertain
+start-second transfers from the lower count. After drain, it pages the
+common version range in order and counts successful `AptosCoin`
+`coin::transfer` calls separately from failed calls and other ledger
+entries. The REST view is trusted for execution results. The low-rate
+preflight found 1,510 successful transfers after drain, exactly matching
+the Emitter's 1,510 commits.
+[Pinned Emitter timing](https://github.com/aptos-labs/aptos-core/blob/d7852a260780ff32200e7557895a43fe9f9e5918/crates/transaction-emitter-lib/src/emitter/mod.rs#L1021-L1054)
 
 At a 3,000/s target, another default-configuration run also ended at the
 24 GiB cgroup ceiling without complete Emitter results. In the final

@@ -240,6 +240,8 @@ def main():
                         help="override the AptosDB shared RocksDB cache in each cloned validator")
     parser.add_argument("--sample-storage-metrics", action="store_true",
                         help="capture allocator and database counters for a diagnostic payment run")
+    parser.add_argument("--ledger-audit", action="store_true",
+                        help="count successful payment transactions through the common ledger version")
 
     parser.add_argument("--seed-batch", type=int, default=60_000,
                         help="max accounts per minter invocation")
@@ -262,6 +264,8 @@ def main():
         parser.error("--shared-block-cache-mib requires a payment fixture and a positive size")
     if args.sample_storage_metrics and args.seed is None:
         parser.error("--sample-storage-metrics requires a payment fixture")
+    if args.ledger_audit and args.seed is None:
+        parser.error("--ledger-audit requires a payment fixture")
     output = args.out.resolve()
     if not args.resume:
         output.mkdir(mode=0o700, parents=True)
@@ -308,10 +312,13 @@ def main():
 
         def emit(subcommand, log, *, confirm=None, timeout):
             common = ["--targets", *targets, "--chain-id", "4", "--mint-file", swarm / "root_key.bin"]
+            env = None
+            if args.ledger_audit:
+                env = dict(os.environ, RUST_LOG="warn,aptos_transaction_emitter_lib::emitter=info", RUST_LOG_STYLE="never")
             result = subprocess.run(
                 ["taskset", "-c", DRIVER_CPUS, emitter, subcommand[0], *common, *subcommand[1:]],
                 input=confirm, text=True, stdout=log, stderr=subprocess.STDOUT,
-                timeout=timeout, check=False,
+                timeout=timeout, check=False, env=env,
             )
             if result.returncode:
                 raise RuntimeError(f"Aptos emitter exited with status {result.returncode}")
@@ -351,22 +358,27 @@ def main():
                         restart_count += 1
         else:
             accounts = ["--max-transactions-per-account", "10"] if args.seed else ["--num-accounts", "256"]
-            with (output / "emitter.log").open("w") as log:
-                emit([
-                    "emit-tx", "--target-tps", str(args.offer), "--duration", str(args.seconds),
-                    *accounts, "--expected-max-txns", str(max(10000, args.offer * args.seconds)),
-                    "--transaction-type", "coin-transfer",
-                ], log, timeout=args.seconds + 150)
-            stats = payment_statistics(output / "emitter.log")
-            with (output / "drain.jsonl").open("w") as trace:
-                for elapsed in range(args.drain + 1):
-                    trace.write(json.dumps({
-                        "elapsed_seconds": elapsed,
-                        "ledger_versions": [ledger(target) for target in targets],
-                    }) + "\n")
-                    trace.flush()
-                    if elapsed < args.drain:
-                        time.sleep(1)
+            with ExitStack() as measurement:
+                if args.ledger_audit:
+                    from aptos_ledger import audit_ledger, sample_ledger
+
+                    measurement.enter_context(sample_ledger(targets, ledger, output / "active-ledger.jsonl"))
+                with (output / "emitter.log").open("w") as log:
+                    emit([
+                        "emit-tx", "--target-tps", str(args.offer), "--duration", str(args.seconds),
+                        *accounts, "--expected-max-txns", str(max(10000, args.offer * args.seconds)),
+                        "--transaction-type", "coin-transfer",
+                    ], log, timeout=args.seconds + 150)
+                stats = payment_statistics(output / "emitter.log")
+                with (output / "drain.jsonl").open("w") as trace:
+                    for elapsed in range(args.drain + 1):
+                        trace.write(json.dumps({
+                            "elapsed_seconds": elapsed,
+                            "ledger_versions": [ledger(target) for target in targets],
+                        }) + "\n")
+                        trace.flush()
+                        if elapsed < args.drain:
+                            time.sleep(1)
         after = [ledger(target) for target in targets]
         if any(new <= old for old, new in zip(before, after, strict=True)):
             raise RuntimeError("at least one validator did not advance during the trial")
@@ -381,6 +393,8 @@ def main():
             "drain_seconds": args.drain if args.offer else None,
             "workload_statistics": stats,
         }
+        if args.ledger_audit:
+            report["ledger_audit"] = audit_ledger(output, targets, before, after, args.seconds)
         (output / "observation.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))
 

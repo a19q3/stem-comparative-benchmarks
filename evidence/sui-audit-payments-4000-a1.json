@@ -1,0 +1,98 @@
+{
+  "seeded_objects": 1440000,
+  "fixture_genesis_sha256": "8c32c60f88f93abadd3a4c68323429480be13dba6dde990ef2017906d85c4713",
+  "target_qps": 4000,
+  "driver_seconds": 180.002517885,
+  "in_flight_ratio": 5,
+  "transfer_accounts": 2,
+  "driver_success_txns": 398892,
+  "driver_success_commands": 398892,
+  "driver_errors": 0,
+  "official_report_success_per_second": 2216.035668205731,
+  "driver_p50_ms": 7695,
+  "driver_p99_ms": 13583,
+  "driver_in_flight_peak_observed": 20000,
+  "prometheus_samples": 171,
+  "prometheus_near_minute_boundaries": [
+    {
+      "benchmark_elapsed_seconds": 60,
+      "in_flight_attempts": 20000,
+      "completed_submit_attempts": 131882,
+      "successful_responses": 131882
+    },
+    {
+      "benchmark_elapsed_seconds": 120,
+      "in_flight_attempts": 19851,
+      "completed_submit_attempts": 263128,
+      "successful_responses": 263128
+    }
+  ],
+  "last_prometheus_sample": {
+    "benchmark_elapsed_seconds": 179,
+    "in_flight_attempts": 19545,
+    "completed_submit_attempts": 413608,
+    "successful_responses": 413609
+  },
+  "executed_checkpoints_after_drain": [
+    2506,
+    2506,
+    2506,
+    2506
+  ],
+  "resource_interval_covers_observed_driver_only": true,
+  "resource_interval_seconds": 178.703858539,
+  "cgroup_cpu_seconds": 2298.129299,
+  "cgroup_mean_cpu_cores": 12.859987007490723,
+  "cgroup_lifetime_memory_peak_at_last_active_sample": 18339110912,
+  "validator_rss_high_water_bytes": [
+    3303563264,
+    3330416640,
+    3389079552,
+    3349024768
+  ],
+  "read_fullnode_rss_high_water_bytes": 2931953664,
+  "cgroup_device_deltas": {
+    "259:1": {
+      "rbytes": 537645056,
+      "wbytes": 7458942976
+    },
+    "259:0": {
+      "rbytes": 4222976,
+      "wbytes": 1053974528
+    }
+  },
+  "checkpoint_audit": {
+    "start_wall_time_ns": 1795911166938848000,
+    "configured_window_seconds": 180,
+    "end_wall_time_ns": 1795911346938848000,
+    "lower_sample_lead_seconds": 0.337827432,
+    "upper_sample_lag_seconds": 0.662377714,
+    "common_checkpoint_at_end_lower": 2284,
+    "common_checkpoint_at_end_upper": 2289,
+    "checkpoint_counts_at_end_lower": {
+      "system": 3241,
+      "other_programmable": 3241,
+      "payments_ok": 412807
+    },
+    "checkpoint_counts_at_end_upper": {
+      "system": 3262,
+      "other_programmable": 3262,
+      "payments_ok": 416848
+    },
+    "successful_payments_per_second_lower": 2293.3722222222223,
+    "successful_payments_per_second_upper": 2315.822222222222,
+    "checkpoint_after_drain": 2506,
+    "checkpoint_counts_after_drain": {
+      "system": 4218,
+      "other_programmable": 4218,
+      "payments_ok": 434420
+    }
+  },
+  "raw_sha256": {
+    "observation.json": "166b232ed35083652f03e64733c95cd56eeb3ddcc9b3e191f1c9d0a3f35f8d69",
+    "visibility.jsonl": "44b046c6c6eba92826bc62eac7c9afac5778c9c3bb93e6d5ec0a97631723e3cc",
+    "resources.jsonl": "2eed309db95025a7d8820f75abc285c65513919422c9017b9a56822b8109c20d",
+    "checkpoint-audit.json": "279104ec12ec478a4d6a9b8b53e0d264af590e8e8780d4800f86af30618293ec",
+    "checkpoints.jsonl": "3eb3e96e496bb10e0a822048e44e350140c072ff576f54a5fa3fc72d59835adb"
+  }
+}

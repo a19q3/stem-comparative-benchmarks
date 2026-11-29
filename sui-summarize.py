@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive a completed Sui payment trial and summarize its sampled driver interval."""
+"""Archive a completed Sui trial and summarize its sampled driver interval."""
 
 import argparse
 import hashlib
@@ -17,7 +17,7 @@ def latency_percentiles(path):
         columns = [column.strip() for column in line.strip().strip("|").split("|")]
         if len(columns) == 10 and columns[0].isdigit():
             return {"driver_p50_ms": int(columns[6]), "driver_p99_ms": int(columns[7])}
-    raise ValueError("official Sui benchmark report does not contain a payment row")
+    raise ValueError("official Sui benchmark report does not contain a workload row")
 
 
 def summarize(observation, visibility, resources, percentiles):
@@ -77,13 +77,22 @@ def main():
     parser.add_argument("resources", type=Path)
     parser.add_argument("output_prefix", type=Path)
     args = parser.parse_args()
-    observation = (args.trial / "payment-trial.json").read_bytes()
+    observation_path = args.trial / "payment-trial.json"
+    if not observation_path.is_file():
+        observation_path = args.trial / "shared-counter-trial.json"
+    observation = observation_path.read_bytes()
     visibility = (args.trial / "visibility.jsonl").read_bytes()
     resources = args.resources.read_bytes()
     summary = summarize(json.loads(observation), rows(visibility), rows(resources),
                         latency_percentiles(args.trial / "stress.log"))
+    raw = {"observation.json": observation, "visibility.jsonl": visibility, "resources.jsonl": resources}
+    audit = args.trial / "checkpoint-audit.json"
+    if audit.is_file():
+        raw[audit.name] = audit.read_bytes()
+        raw["checkpoints.jsonl"] = (args.trial / "checkpoints.jsonl").read_bytes()
+        summary["checkpoint_audit"] = json.loads(raw[audit.name])
     summary["raw_sha256"] = {}
-    for label, data in (("observation.json", observation), ("visibility.jsonl", visibility), ("resources.jsonl", resources)):
+    for label, data in raw.items():
         summary["raw_sha256"][label] = hashlib.sha256(data).hexdigest()
         Path(f"{args.output_prefix}-{label}.xz").write_bytes(lzma.compress(data, preset=1))
     Path(f"{args.output_prefix}.json").write_text(json.dumps(summary, indent=2) + "\n")
